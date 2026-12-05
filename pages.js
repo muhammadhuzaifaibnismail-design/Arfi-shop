@@ -19,6 +19,7 @@ function route(){
  if(rel+'/'==BASE)rel='';else if(rel.startsWith(BASE))rel=rel.slice(BASE.length);else rel=rel.replace(/^\//,'');
  rel=rel.replace(/(^|\/)index\.html$/,'').replace(/\/+$/,'');
  const tk=rel.match(/^tracking(?:\.html)?(?:\/(.*))?$/i);if(tk)return['trk',tk[1]||Q.get('no')||''];
+ if(/^akseer-arfi-disclaimer(?:\.html)?$/i.test(rel))return['dpg'];
  const F={'':['home'],'product.html':['prod',Q.get('id')],'category.html':['cat',Q.get('c')||'all'],'diseases.html':['dis'],'about.html':['about'],'terms.html':['terms'],'cart.html':['cart'],'reviews.html':['rev'],'reviews':['rev']};
  if(F[rel])return F[rel];
  rel=rel.replace(/\.html$/,'');
@@ -28,7 +29,7 @@ function route(){
  return p?['prod',p.id]:['nf'];}
 const R=route();
 try{seoRoute(R)}catch(e){}
-({home,cat,dis,about,terms,cart,prod,nf,rev,trk})[R[0]](R[1]);
+({home,cat,dis,about,terms,cart,prod,nf,rev,trk,dpg})[R[0]](R[1]);
 
 function home(){
  let t=P.map((p,i)=>[p,(p.r||[]).length,i]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6).map(x=>x[0]);
@@ -116,6 +117,10 @@ function trk(q0){
   if(b.id=='trf'||b.id=='trr')go(cur,false);
   else if(b.dataset&&b.dataset.c){const t=b.dataset.c,o=b.textContent,ok=()=>{b.textContent='✔ کاپی ہو گیا';setTimeout(()=>b.textContent=o,1500)},fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}a.remove()};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()}});
  if(String(q0||'').trim())go(q0,false)}
+
+/* ---- ڈسکلیمر کا الگ صفحہ: /akseer-arfi-disclaimer (ہیڈر، سرچ، مینیو اور فوٹر کے ساتھ، درمیان میں ڈسکلیمر تصویر) ---- */
+function dpg(){document.title='توجہ فرمائیں — اکسیر عارفی کیپسول | عارفی دارالشفاء';try{if(SU())seoC(SU()+'/akseer-arfi-disclaimer')}catch(e){}
+ $('#m').innerHTML='<div class="box" style="text-align:center"><img src="akseer-arfi-disclaimer.jpg" alt="توجہ فرمائیں — اکسیر عارفی کیپسول" width="1100" height="1467" style="width:100%;max-width:560px;height:auto;border-radius:14px"></div>'}
 
 /* ---- پروڈکٹ ---- */
 function prod(id){PP=gp(id);if(!PP){location.href=BS()||'./';return}document.title=PP.n;let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement('meta');m.name='description';document.head.appendChild(m)}m.content=PP.md||(PP.n+' — عارفی دارالشفاء کی خالص ہربل دوا۔ پورے پاکستان میں فری ہوم ڈیلیوری اور کیش آن ڈیلیوری۔');try{if(window.SEO&&SU())SEO.apply(document,PP,SU(),{price:x=>sp(PP,x)})}catch(e){}pdraw();discGo()}

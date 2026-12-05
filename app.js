@@ -39,14 +39,16 @@ function lay(){
  document.body.insertAdjacentHTML("beforeend",`<footer><div class=ft>
  <div class=ft-tr><div><i>💵</i><span><b>کیش آن ڈیلیوری</b><small>وصول کر کے ادائیگی</small></span></div><div><i>🚚</i><span><b>فری ہوم ڈیلیوری</b><small>پورے پاکستان میں</small></span></div><div><i>🌿</i><span><b>100% ہربل</b><small>خالص جڑی بوٹیاں</small></span></div><div><i>✅</i><span><b>محفوظ پیکنگ</b><small>جانچ کے بعد روانگی</small></span></div></div>
  <div class=ft-mn>
- <div class=ft-br><img src=logo.webp alt="عارفی دارالشفاء"><p>خالص جڑی بوٹیوں سے تیار کردہ ادویات، پورے پاکستان میں ہوم ڈیلیوری کے ساتھ۔</p><div class=ft-so>${so(wa("I'm from arfidarushifa.pk"),"wa","WhatsApp")}${so("https://www.facebook.com/arfidarushifa/","fb","Facebook")}${so("https://www.instagram.com/arfidarushifa/","ig","Instagram")}${so("https://www.tiktok.com/@arfi_darushifa","tt","TikTok")}</div></div>
+ <div class=ft-br><img src=logo.webp alt="عارفی دارالشفاء"><p>خالص جڑی بوٹیوں سے تیار کردہ ادویات، پورے پاکستان میں ہوم ڈیلیوری کے ساتھ۔</p></div>
  <div class=ft-cat><h4>ادویات کی اقسام</h4><div class=ft-cl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>
  <div class=ft-ln><h4>معلومات</h4><a href="${gu('about')}">ہمارا تعارف</a><a href="${gu('diseases')}">بیماریاں اور علاج</a><a href="${gu('terms')}">شرائط و ضوابط</a><a href="${gu('cart')}">میرا کارٹ</a><a href="${BS()}tracking">📦 اپنا آرڈر ٹریک کریں</a></div>
  <div class=ft-ct><h4>رابطہ</h4><a class=wb href="${wa("I'm from arfidarushifa.pk")}" target=_blank rel=noopener>${IC.wa}<bdi dir=ltr>0311-1307530</bdi></a><div class=tm>🕘 ہفتہ تا جمعرات<br>صبح 9 تا شام 5 بجے</div></div>
  </div>
  <div class=ft-bt><div class=cr>© عارفی دارالشفاء — جملہ حقوق محفوظ ہیں</div><button type=button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ اوپر جائیں</button></div></div></footer><button type=button class=fab id=hf aria-label="اپنی صحت کے متعلق مشورہ کریں">اپنی صحت کے متعلق مشورہ کریں</button><div id=toast></div>`);
  badge();search();hfInit();saleCss();
- try{const pc=popCode();if(pc&&!sessionStorage.getItem("pp")){sessionStorage.setItem("pp",1);setTimeout(()=>popup(pc),800)}}catch(e){}}
+ try{const pc=popCode();if(pc&&!isTrk()&&!sessionStorage.getItem("pp")){sessionStorage.setItem("pp",1);setTimeout(()=>popup(pc),800)}}catch(e){}}
+/* آرڈر ٹریکنگ کا صفحہ (/tracking، /tracking.html، /tracking/Arfi-...) — یہاں کوئی پاپ اپ نہیں آتا */
+const isTrk=()=>/(^|\/)tracking(\.html)?(\/|$)/i.test(location.pathname);
 const popCode=()=>{if(siteSaleOn())return null;return DCODES.find(c=>c.popup&&c.on!==false&&!(c.exp&&new Date(c.exp+"T23:59:59")<new Date()))||null};
 function popup(c){document.body.insertAdjacentHTML("beforeend",`<div class=ov id=pp><div class=pop><button class=cl onclick="$('#pp').remove()" aria-label="بند کریں">×</button><div style="font-size:2.4rem">🎁</div><b style="font-size:1.3rem;color:#1C352D">ہر آرڈر پر ${dlab(c)} ڈسکاؤنٹ!</b><div>یہ کوڈ چیک آؤٹ پر لگائیں</div><div class=cd>${c.k}</div><button class="btn wa" id=cp>📋 کوڈ کاپی کریں</button></div></div>`);
  $("#cp").onclick=()=>{const d=()=>{$("#cp").textContent="✔ کاپی ہو گیا";setTimeout(()=>$("#pp")&&$("#pp").remove(),900)};
@@ -55,7 +57,81 @@ function popup(c){document.body.insertAdjacentHTML("beforeend",`<div class=ov id
 /* ===== سرچ (صرف پروڈکٹ کا نام) ===== */
 const nz=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g,"").replace(/[يىېۍێ]/g,"ی").replace(/[ےۓئ]/g,"ی").replace(/[آأإٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ك/g,"ک").replace(/[ةۃۀ]/g,"ہ").replace(/ھ/g,"ہ").replace(/[ذضظ]/g,"ز").replace(/[ثص]/g,"س").replace(/\s+/g," ").trim();
 let SI=null;
-function sfind(q){q=nz(q);if(!q)return[];if(!SI)SI=P.map(p=>{const n=nz(p.n);return{p,n,w:n.split(" ")}});
+/* انگلش / رومن اردو سرچ کے الفاظ: ہر پروڈکٹ کی id کے ساتھ صحیح اور غلط ملط لکھائی، یہ کسٹمر کو نظر نہیں آتے۔ نئی پروڈکٹ کے الفاظ یہاں "id":"الفاظ" کی شکل میں بڑھا سکتے ہیں (نہ بھی بڑھائیں تو لنک کے انگلش الفاظ سے سرچ چلتی ہے) */
+const SK={
+"akseer-arfi": "akseer aksir akser aksar arfi arfy capsule capsool kapsul kapsool mardana",
+"honey": "honey hunny hani shehad shahad shehed shahed shahd arfi arfy natural",
+"shah-akbari": "majoon majun majoom maajoon shah shaah akbari akbary shahakbari shahi",
+"Muqawi-Badan": "muqawi mukawi muqavi mukavi muqwi badan badn jism body tonic weakness kamzori",
+"sahanjna": "sahanjna sohanjna sahanjana sohanjana sehanjna sahinjna moringa drumstick arfi arfy capsule kapsul",
+"talai-jadugar": "talai talae talaye tala tilai jadugar jadoogar jadugr jadoogr oil tel",
+"depression": "majoon majun depression dipression depresion dipresion tension stress anxiety pareshani",
+"antibiotic": "arfi arfy antibiotic antibiotics antibiotik antibiyotic antibaiotik antibayotik goli gooli goliyan tablets tablet",
+"farba": "safoof safuf safouf sufoof farba farbah farbaa weight gain mota dubla dublapan",
+"sugar-control": "dawa dawai dwa diabetes diabeties diabetic zaibetus zayabetus zaiabetus sugar shugar shuger suger control capsule kapsul",
+"dimagh": "arfi arfy dimagh dimag dimaag dimaagh afroz afroze afrooz tonic tanik brain memory yaddasht",
+"lathi": "majoon majun lathi laathi lathee chor chhor chod choor lathichor stick buzurgi budhapa",
+"luknat": "dawa dawai luknat luknt lukkant luknut stammering hakla haklahat hakla",
+"niswani-safoof": "safoof safuf niswani nisvani niswaani nuswani women ladies female aurat auraton",
+"niswani-potli": "niswani nisvani potli pootli potlee women ladies female aurat",
+"hayz": "dawa dawai hayz haiz heyz haez periods period mahwari mahwaari menses",
+"athrah": "athrah athra athara atrah ithra athrha course corse miscarriage abortion hamal",
+"cough": "akseer aksir saal sal saall cough khansi khaansi khansee cold nazla zukam jukam balgham",
+"bukhar": "bukhar bukhaar bukhr bukar fever tablets tablet goli golian rok",
+"pus": "dawa dawai pus bus pas pass pees puss peshab urine infection",
+"kharish": "akseer aksir kharish kharsh khaarish kharesh itching eczema chambal psoriasis skin jild course",
+"qabz": "qabz kabz qabaz qubz kusha kushaa kosha constipation tablets goli",
+"height": "arfi arfy qad kad kud daraz daraaz height lambai lambaee lamba growth course",
+"husn": "husn husan hasan shifa shifaa package pakage pack pimples acne daane kil muhase face chehra",
+"talai-khas": "talai talae tala khas khaas special oil tel",
+"hab-muqawi": "hab habb muqawi mukawi khas khaas goli pills",
+"mushtzani": "mushtzani mushat zani mashtzani musht mushtzni masturbation course",
+"timing": "arfi arfy timing taiming tiaming time course corse mardana",
+"bawaseer": "bawaseer bawasir bawasear bavaseer piles hemorrhoids course",
+"hair-tonic": "arfi arfy hair heir hear tonic tanik baal bal balon hairfall growth",
+"hair-oil": "arfi arfy hair heir hear oil tel baal bal balon hairfall",
+"shilajit": "shilajit silajit shilajeet silajeet shelajit shilajat salajeet",
+"pathri": "pathri pathari patthri pathree stone stones kidney gurda gurde gallbladder course",
+"jismani": "jismani jismaani jismanee jismi taqat taqt takat tagat power strength course",
+"motapa": "motapa mota motaapa mutapa obesity fat weight loss off",
+"sada-jawani": "sada jawani sadajawani jawaani javani nashta nashtah nasta breakfast",
+"shifa-niswan": "shifa shifaa niswan niswaan nisvan nuswan women ladies leucorrhea leukoria safed pani",
+"hab-narina": "hab habb narina narena nareena aulad olad awlad son boy baby",
+"muqawi-bah": "majoon majun muqawi mukawi bah baah bahh jawahrat jawaharat javahirat",
+"bp": "akseer aksir blood pressure bp prashar high hypertension",
+"dard": "akseer aksir dard pain joints jorr jodon jodo kamar course",
+"beauty-cream": "arfi arfy beauty beuty bewti cream krim kareem face husn chehra",
+"ehtilam": "dawa dawai ehtilam ihtilam ehtelam ihtilaam ehtilaam wet dream",
+"beaolaadi": "beaolaadi bay aulad beaulad beolad bayaolad infertility infertile bachay bachon",
+"islah-meda": "islah islaah meda maida jigar jigr liver stomach pait gas acidity course",
+"power-plus": "arfi arfy power paower pawar plus course corse",
+"peshab": "peshab pishab peshaab urine control course",
+"mughallaz": "safoof safuf mughallaz mughalaz mughlaz mughallz",
+"hamila": "hamila hamla hamilaa hamilah care kair pregnant pregnancy hamal course",
+"jaryan": "jaryan jarayan jariyan jaryaan jeryan spermatorrhea course",
+"khatoon": "arfi arfy khatoon khatun khaatoon women ladies hormones periods course",
+"uric": "arfi arfy uric yourik yurik acid asid gout course",
+"cholesterol": "arfi arfy cholesterol colestrol kolestrol cholestrol collesterol triglycerides course",
+"thandak": "arfi arfy thandak thandaak thandk thandi cooling cool",
+"super-power": "super suppar soper power paower pawar plus tablets tablet goli",
+"manjan": "arfi arfy manjan manjn majan tooth teeth dant daant toothpowder powder",
+"zakawat": "zakawat zakawt zaqawat zakavat zikawat hiss his course sensitivity",
+"gastro": "gastro gastero gaestro gasto care kair kear stomach gas acidity meda",
+"sugar-power": "sugar shugar shuger suger power paower plus course diabetes diabetic",
+"pmws7e3u0": "majoon majun siyah siah siyaah syah baal bal balon black hair kala kaale"
+};
+/* حروف کا ڈھانچہ: واول ہٹا کر ملتی جلتی آوازیں ایک کر دیتا ہے، تاکہ shahad / shehad / shehed سب ایک جیسے مل جائیں */
+const lsk=w=>String(w).toLowerCase().replace(/[^a-z]/g,"").replace(/ph/g,"f").replace(/([sckgtdz])h/g,"$1").replace(/[ckqx]/g,"k").replace(/w/g,"v").replace(/z/g,"j").replace(/[aeiouy]/g,"").replace(/(.)\1+/g,"$1");
+let SKI=null;
+function lfind(q){const T=String(q).toLowerCase().split(/[^a-z]+/).filter(Boolean);if(!T.length)return[];
+ if(!SKI)SKI=P.map(p=>{const s=((SK[p.id]||"")+" "+String(p.s||p.id).replace(/[-_]/g," ")).toLowerCase().split(/\s+/).filter(Boolean);return{p,ws:[...new Set(s)].map(w=>({w,k:lsk(w)}))}});
+ const r=[];for(const x of SKI){let sc=0,ok=true;for(const t of T){const k=lsk(t);let b=9;
+  for(const o of x.ws){if(o.w.startsWith(t))b=0;else if(b>1&&((k.length>=3&&o.k.startsWith(k))||(k.length==2&&o.k==k)))b=1}
+  if(b==9){ok=false;break}sc+=b}
+  if(ok)r.push([sc,x.p])}
+ const z=r.some(a=>a[0]==0)?r.filter(a=>a[0]==0):r;/* اگر بالکل صحیح لکھائی والی پروڈکٹ مل جائے تو اندازے والی نہیں دکھاتے */
+ return z.sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
+function sfind(q){if(/[a-z]/i.test(q))return lfind(q);q=nz(q);if(!q)return[];if(!SI)SI=P.map(p=>{const n=nz(p.n);return{p,n,w:n.split(" ")}});
  const r=[];for(const x of SI){if(x.n.startsWith(q))r.push([0,x.p]);else if(x.w.some(w=>w.startsWith(q)))r.push([1,x.p]);else if(q.includes(" ")&&x.n.includes(q))r.push([2,x.p])}
  return r.sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
 function search(){const i=$("#sq"),g=$("#sg");if(!i)return;
