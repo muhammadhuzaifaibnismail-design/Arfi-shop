@@ -51,7 +51,7 @@ async function hadd(){const r=rnew();if(!r)return;r.p=$("#rp2").value.trim();
  H.push(r);try{await hsave("home feedback");toast("✅ محفوظ ہو گیا")}catch(e){H.pop();toast("❌ "+e.message)}hshow()}
 async function hdel(i){if(!confirm("یہ فیڈبیک حذف کریں؟"))return;const o=H.splice(i,1)[0];try{await hsave("remove home feedback");toast("🗑 حذف ہو گیا")}catch(e){H.splice(i,0,o);toast("❌ "+e.message)}hshow()}
 /* ---- بیک اپ ---- */
-async function backup(){try{toast("⏳ بیک اپ تیار ہو رہا ہے...");await load();await hload();const im={};const ns=[...new Set(L.map(p=>p.img).filter(Boolean))];let k=0;
+async function backup(){try{toast("⏳ بیک اپ تیار ہو رہا ہے...");await load();await hload();const im={};const ns=[...new Set([...L.map(p=>p.img),DS&&DS.popimg].filter(Boolean))];let k=0;
  for(const n of ns){k++;toast("⏳ تصویریں محفوظ ہو رہی ہیں "+k+"/"+ns.length);try{im[n]=await b64of(n)}catch(e){}}
  const d={app:"arfi-shop-backup",v:1,date:new Date().toISOString(),products:L,homeReviews:H,discounts:DS,images:im},bl=new Blob([JSON.stringify(d)],{type:"application/json"}),a=document.createElement("a");
  a.href=URL.createObjectURL(bl);a.download="arfi-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
@@ -88,7 +88,7 @@ async function sv(){const n=$("#n").value.trim();if(!n){toast("نام لکھیں
   if(oldImg&&oldImg!==p.img&&!L.some(x=>x.img===oldImg)){try{const d=await gh(oldImg);await gh(oldImg,"DELETE",{message:"remove old image "+oldImg,branch:cfg.br,sha:d.sha})}catch(e){}}toast("✅ محفوظ ہو گیا — 1 سے 2 منٹ میں سائٹ پر نظر آئے گا");list()}catch(e){toast("❌ "+e.message)}}
 async function del(){if(!confirm("یہ پروڈکٹ مستقل حذف ہو جائے گی۔ ٹھیک ہے؟"))return;try{const n=L[cur].n;L.splice(cur,1);await save("delete "+n);toast("🗑 حذف ہو گئی");list()}catch(e){toast("❌ "+e.message)}}
 /* ================= ٹیبز اور نئے شعبے ================= */
-const TABS=[["p","🛍 پروڈکٹس"],["r","⭐ ریویوز"],["o","📦 آرڈرز"],["c","🩺 مشورے"],["l","📋 VIP لسٹ"],["d","🏷 ڈسکاؤنٹ"],["b","💾 بیک اپ"]];
+const TABS=[["p","🛍 پروڈکٹس"],["r","⭐ ریویوز"],["o","📦 آرڈرز"],["c","🩺 مشورے"],["l","📋 VIP لسٹ"],["d","🏷 ڈسکاؤنٹ"],["i","🖼 پاپ اپ"],["b","💾 بیک اپ"]];
 let CT_="p",BD={r:0,o:0,c:0,l:0},FBC=null,FT=null,FE=0,FR="",RSUB="n",PRV=[],INB={},DS=null,UC={},CE=-1,RL=[];
 try{FR=localStorage.getItem("adm_fb")||""}catch(e){}
 const LOADING='<div class=box><div class=info>⏳ لوڈ ہو رہا ہے...</div></div>';
@@ -96,7 +96,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const fdt=s=>{try{return new Date(s).toLocaleString("en-GB",{hour12:true})}catch(e){return s||""}};
 function tbar(){const e=$("#tbs");if(e)e.innerHTML=TABS.map(x=>`<button class="tb ${x[0]==CT_?"on":""}" onclick="tab('${x[0]}')">${x[1]}${BD[x[0]]?`<i>${BD[x[0]]}</i>`:""}</button>`).join("")}
 function ensure(t){CT_=t;if(!$("#tc"))$("#a").innerHTML="<div id=tbs class=tabs></div><div id=tc></div>";tbar()}
-function tab(t){({p:()=>list(),r:()=>revTab(),o:()=>inbox("orders"),c:()=>inbox("consults"),l:()=>leadTab(),d:()=>discTab(),b:()=>bkTab()})[t]()}
+function tab(t){({p:()=>list(),r:()=>revTab(),o:()=>inbox("orders"),c:()=>inbox("consults"),l:()=>leadTab(),d:()=>discTab(),i:()=>popTab(),b:()=>bkTab()})[t]()}
 
 /* ---- Firebase ---- */
 async function fbCfg(){if(FBC)return FBC;try{const t=await(await fetch("data.js?t="+Date.now())).text(),m=t.match(/const FB=(\{[^}]*\})/);FBC=m?new Function("return "+m[1])():{}}catch(e){FBC={}}return FBC}
@@ -179,7 +179,7 @@ function cdForm(){const c=CE>=0?DS.codes[CE]:{type:"pct",val:"",max:0,exp:"",pop
  return`<h3 id=cdh>${CE>=0?"✏️ کوڈ ایڈٹ کریں":"➕ نیا کوڈ بنائیں"}</h3><div class=oc><label>کوڈ (مثلاً GIFT100)</label><input id=cdk dir=ltr value="${esc(c.k||"")}" autocapitalize=characters><label>ڈسکاؤنٹ کی قسم</label><select id=cdt style="width:100%"><option value=pct ${c.type!="flat"?"selected":""}>فیصد (%)</option><option value=flat ${c.type=="flat"?"selected":""}>فلیٹ رقم (روپے)</option></select><label>مقدار (فیصد یا روپے)</label><input id=cdv type=number inputmode=decimal min=1 value="${c.val||""}"><label>زیادہ سے زیادہ کتنی بار استعمال ہو سکتا ہے؟</label><input id=cdm type=number inputmode=numeric min=0 value="${c.max||0}"><div class=info>0 = لامحدود، 1 = صرف ایک بار، 5 = پانچ بار۔ حد پوری ہوتے ہی کوڈ خود بند ہو جاتا ہے۔${FBC&&FBC.db?"":" ⚠️ اس کے لیے Firebase سیٹ اپ ضروری ہے، ورنہ حد لاگو نہیں ہوگی۔"}</div><label>مدت</label><select id=cde style="width:100%" onchange=cdMode()><option value=n ${!c.exp?"selected":""}>کوئی مدت نہیں (ہمیشہ)</option><option value=d>دنوں کے حساب سے (آج سے)</option><option value=t ${c.exp?"selected":""}>تاریخ کے حساب سے</option></select><div id=cdw></div><label style="display:flex;gap:6px;align-items:center"><input type=checkbox id=cdp ${c.popup?"checked":""} style="width:auto;margin:0"> ہوم پیج کے پاپ اپ میں یہی کوڈ دکھائیں</label><div class=row style=margin-top:8px><button class="btn wa" onclick=cdSave()>💾 محفوظ کریں</button>${CE>=0?'<button class="btn lt" onclick="CE=-1;dshow()">منسوخ</button>':""}</div></div>`}
 function cdMode(){const m=$("#cde").value,c=CE>=0?DS.codes[CE]:{};$("#cdw").innerHTML=m=="d"?'<input id=cdd type=number inputmode=numeric min=1 placeholder="کتنے دن؟ مثلاً 20">':m=="t"?`<input id=cdx type=date value="${esc(c.exp||"")}">`:""}
 function dshow(){const now=new Date();
- $("#tc").innerHTML=`<div class=box>${DNEW?'<div class=info style=margin-bottom:8px>ℹ️ آپ کے موجودہ کوڈز نیچے لے آئے گئے ہیں۔ پہلی بار محفوظ کرنے پر ڈسکاؤنٹ کا نیا سسٹم فعال ہو جائے گا۔</div>':""}${saleHtml()}<h3>🎟 ڈسکاؤنٹ کوڈز</h3>${DS.codes.length?DS.codes.map((c,i)=>{const u=Number(UC[c.id])||0,ex=c.exp?(new Date(c.exp+"T23:59:59")<now?"⛔ ختم ("+c.exp+")":"تا "+c.exp):"بغیر مدت",full=c.max>0&&u>=c.max;
+ $("#tc").innerHTML=`<div class=box>${DNEW?'<div class=info style=margin-bottom:8px>ℹ️ آپ کے موجودہ کوڈز نیچے لے آئے گئے ہیں۔ پہلی بار محفوظ کرنے پر ڈسکاؤنٹ کا نیا سسٹم فعال ہو جائے گا۔</div>':""}${shipHtml()}${saleHtml()}<h3>🎟 ڈسکاؤنٹ کوڈز</h3>${DS.codes.length?DS.codes.map((c,i)=>{const u=Number(UC[c.id])||0,ex=c.exp?(new Date(c.exp+"T23:59:59")<now?"⛔ ختم ("+c.exp+")":"تا "+c.exp):"بغیر مدت",full=c.max>0&&u>=c.max;
   return`<div class=oc><div class=oh><b dir=ltr>${esc(c.k)}</b><span class=chip>${c.type=="flat"?"Rs. "+c.val:c.val+"%"}</span><span class=chip>${c.max?"استعمال "+u+"/"+c.max+(full?" ⛔":""):"لامحدود"+(u?" ("+u+" بار استعمال)":"")}</span><span class=chip>${ex}</span>${c.on===false?'<span class=chip>⏸ بند</span>':""}${c.popup?'<span class=chip>🎁 پاپ اپ</span>':""}</div><div class=row style=margin-top:6px><button class="btn lt" onclick="cdEdit(${i})">✏️ ایڈٹ</button><button class="btn lt" onclick="cdTog(${i})">${c.on===false?"▶ فعال کریں":"⏸ بند کریں"}</button><button class="btn red" onclick="cdDel(${i})">🗑 ڈیلیٹ</button></div></div>`}).join(""):'<div class=info>کوئی کوڈ نہیں۔</div>'}${cdForm()}<div class=info style=margin-top:10px>📌 ایک وقت میں ایک ہی ڈسکاؤنٹ: سیل والی پروڈکٹ ہو تو کوڈ نہیں لگتا۔ ایڈوانس پیمنٹ (5٪) کا ڈسکاؤنٹ ہر حال میں ملتا ہے۔</div></div>`;cdMode()}
 async function dsave(msg,old){try{toast("⏳ محفوظ ہو رہا ہے...");await save(msg);DNEW=false;toast("✅ محفوظ ہو گیا — 1 سے 2 منٹ میں سائٹ پر لاگو ہوگا");CE=-1}catch(e){if(old)DS=JSON.parse(old);toast("❌ "+e.message)}dshow()}
 async function siteSave(){const on=$("#ssn").checked,pct=Number($("#ssp").value),end=$("#sse").value;if(on&&!(pct>=1&&pct<=99)){toast("فیصد 1 سے 99 کے درمیان لکھیں");return}if(on&&end&&new Date(end)<=new Date()){toast("ختم ہونے کا وقت گزر چکا ہے");return}
@@ -198,6 +198,30 @@ async function cdSave(){const k=$("#cdk").value.trim().toUpperCase().replace(/\s
  let exp="";if(m=="d"){const n=Math.floor(Number($("#cdd").value));if(!(n>0)){toast("دنوں کی تعداد لکھیں");return}const d=new Date();d.setDate(d.getDate()+n-1);exp=ymd(d)}else if(m=="t"){exp=$("#cdx").value;if(!exp){toast("تاریخ منتخب کریں");return}}
  const o={id:CE>=0?DS.codes[CE].id:"c"+Date.now().toString(36),k,type,val,max,exp,popup:$("#cdp").checked,on:CE>=0?DS.codes[CE].on!==false:true};
  const old=JSON.stringify(DS);if(o.popup)DS.codes.forEach(x=>x.popup=false);if(CE>=0)DS.codes[CE]=o;else DS.codes.push(o);await dsave("discount code "+k,old)}
+
+/* ---- ڈیلیوری سیٹنگ ---- */
+function shipHtml(){const s=DS.ship||{},v=(x,d)=>x==null?d:x;
+ return`<h3>🚚 ڈیلیوری سیٹنگ</h3><div class=oc><label>ڈیلیوری چارجز (روپے)</label><input id=shf type=number inputmode=numeric min=0 value="${v(s.fee,350)}"><label>سیل کے دوران کتنی رقم یا زائد پر ڈیلیوری فری ہو؟</label><input id=shm type=number inputmode=numeric min=0 value="${v(s.free,2000)}"><label>ڈسکاؤنٹ کوڈ کے بعد کم از کم آرڈر</label><input id=shc type=number inputmode=numeric min=0 value="${v(s.codeMin,1500)}"><div class=info>کوئی سیل نہ ہو تو "پورے پاکستان میں فری ہوم ڈیلیوری" ہی رہتا ہے۔ کم از کم آرڈر کی شرط "پاپ اپ" والے کوڈ پر لاگو نہیں ہوتی۔ 0 لکھیں تو شرط ختم۔</div><button class="btn wa" style=margin-top:8px onclick=shipSave()>💾 محفوظ کریں</button></div>`}
+async function shipSave(){const n=id=>{const x=$(id).value.trim();return x===""?NaN:Number(x)},fee=n("#shf"),free=n("#shm"),codeMin=n("#shc");
+ if(![fee,free,codeMin].every(x=>x>=0)){toast("تینوں خانوں میں درست رقم لکھیں");return}
+ const old=JSON.stringify(DS);DS.ship={fee,free,codeMin};await dsave("delivery settings",old)}
+
+/* ---- تصویر والا پاپ اپ ---- */
+let PIMG="";
+async function popTab(){ensure("i");$("#tc").innerHTML=LOADING;try{await load();await dseed();popShow()}catch(e){$("#tc").innerHTML=`<div class=box><div class=info>❌ ${esc(e.message)}</div></div>`}}
+function popShow(){const cur=DS.popimg;
+ $("#tc").innerHTML=`<div class=box><h3 style=margin-top:0>🖼 ویب سائٹ کا پاپ اپ</h3><div class=info>1080×1080 (مربع) تصویر لگائیں۔ ویب سائٹ کھولنے پر ہر کسٹمر کو نظر آئے گی۔</div>${cur?`<p style=margin:10px 0 0><b>✅ اس وقت لگی ہوئی تصویر:</b></p><img src="${PIMG||esc(cur)}" alt="" style="width:100%;max-width:320px;border-radius:12px"><button class="btn red" onclick=popDel()>🗑 پاپ اپ ہٹائیں</button>`:'<div class=info style=margin-top:8px>اس وقت کوئی پاپ اپ نہیں لگا۔</div>'}<label>${cur?"نئی تصویر (پرانی بدل جائے گی)":"تصویر منتخب کریں"}</label><input id=pim type=file accept=image/* onchange=popPrev(this)><div id=pip></div><button class="btn wa" style=margin-top:8px onclick=popSave()>💾 پاپ اپ لگائیں</button></div>`}
+function popPrev(i){const f=i.files[0];$("#pip").innerHTML=f?`<img src="${URL.createObjectURL(f)}" alt="" style="width:160px;border-radius:10px">`:""}
+async function popDrop(nm){if(!nm)return;try{const d=await gh(nm);await gh(nm,"DELETE",{message:"remove popup image",branch:cfg.br,sha:d.sha})}catch(e){}}
+async function popSave(){const f=$("#pim").files[0];if(!f){toast("پہلے تصویر منتخب کریں");return}const snap=JSON.stringify(DS);
+ try{toast("⏳ پاپ اپ لگ رہا ہے...");const b=await createImageBitmap(f),c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=1080;
+  x.fillStyle="#fff";x.fillRect(0,0,1080,1080);const s=Math.min(1080/b.width,1080/b.height),w=b.width*s,h=b.height*s;x.imageSmoothingQuality="high";x.drawImage(b,(1080-w)/2,(1080-h)/2,w,h);
+  const url=c.toDataURL("image/jpeg",.9),nm="popup-"+Date.now().toString(36)+".jpg",old=DS.popimg;
+  await gh(nm,"PUT",{message:"popup image",branch:cfg.br,content:url.split(",")[1]});
+  DS.popimg=nm;await save("popup on");PIMG=url;DNEW=false;await popDrop(old);
+  toast("✅ پاپ اپ لگ گیا — 1 سے 2 منٹ میں سائٹ پر نظر آئے گا");popShow()}catch(e){DS=JSON.parse(snap);toast("❌ "+e.message);popShow()}}
+async function popDel(){if(!confirm("پاپ اپ ویب سائٹ سے ہٹا دیں؟"))return;const snap=JSON.stringify(DS),old=DS.popimg;
+ try{delete DS.popimg;await save("popup off");PIMG="";DNEW=false;await popDrop(old);toast("🗑 پاپ اپ ہٹ گیا — 1 سے 2 منٹ میں لاگو ہوگا")}catch(e){DS=JSON.parse(snap);toast("❌ "+e.message)}popShow()}
 
 /* ---- VIP لسٹ (کمنگ سون پیج کا فارم) ---- */
 let LD={},LMSG="";

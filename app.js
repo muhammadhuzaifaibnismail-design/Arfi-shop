@@ -18,14 +18,25 @@ const md=t=>t.split(/\n{2,}/).map(b=>b.startsWith('# ')?'<h3>'+b.slice(2)+'</h3>
 const desc=p=>p.t?md(p.t):'';
 function add(id,v,q){const c=ld(),l=c.find(x=>x.id==id&&x.v==v);l?l.q+=q:c.push({id,v,q});sv(c);toast("✔ کارٹ میں شامل ہو گیا")}
 function card(p,rb){const S=saleOf(p),o=p.v[0][1],pr=S?sp(p,o):o,n=(p.r||[]).length;return`<a class=pc href="${pu(p)}"><div class=im>${p.img?`<img src=${p.img} alt="${p.n}" loading=lazy>`:""}${rb&&n?`<span class=rb>★ ${n}</span>`:""}${S?`<span class=sbd>${S.pct}% OFF</span>`:""}</div><h3>${p.n}</h3><div class=pr>${pr?(p.v.length>1?"From ":"")+(S?`<s class=op>${fmt(o)}</s> `:"")+fmt(pr):""}</div></a>`}
+/* کوئی بھی سیل (پوری سائٹ یا کسی پروڈکٹ پر) چل رہی ہو تو true */
+const anySale=()=>{const S=(typeof DSALE!=="undefined"&&DSALE)||{};return saleAct(S.site)||(S.items||[]).some(x=>saleAct(x)&&!!gp(x.id))};
+const freeTxt=()=>anySale()?fmt(FREEMIN)+" یا زائد کے آرڈر پر فری ہوم ڈیلیوری":"پورے پاکستان میں فری ہوم ڈیلیوری";
+/* ڈسکاؤنٹ کے بعد کم از کم رقم پوری کرنے کے لیے پروڈکٹس کی کتنی رقم چاہیے */
+function codeNeed(code,min){const v=Number(code.val);if(code.type=="flat")return min+v;if(v>=100)return 0;
+ const f=s=>s-Math.round(s*v/100);let s=Math.ceil(min*100/(100-v));while(s>0&&f(s-1)>=min)s--;return s}
 function calc(c,code,pay){
  const orig=c.reduce((s,l)=>s+gp(l.id).v[l.v][1]*l.q,0),sub=c.reduce((s,l)=>s+lp(l)*l.q,0),n=c.reduce((s,l)=>s+l.q,0),sale=orig-sub;
  const hs=c.some(l=>saleOf(gp(l.id)));
  let a=sub;
  /* ایک وقت میں ایک ہی ڈسکاؤنٹ: سیل والی پروڈکٹ ہو تو کوڈ لاگو نہیں ہوتا */
- const cp=code&&!hs?(code.type=="flat"?Math.min(a,Number(code.val)):Math.round(a*Number(code.val)/100)):0;a-=cp;
+ let cp=code&&!hs?(code.type=="flat"?Math.min(a,Number(code.val)):Math.round(a*Number(code.val)/100)):0;
+ /* پاپ اپ والے کوڈ کے علاوہ ہر کوڈ: ڈسکاؤنٹ کے بعد کم از کم CODEMIN */
+ let short=0;if(cp&&!code.popup&&a-cp<CODEMIN){short=Math.max(1,codeNeed(code,CODEMIN)-sub);cp=0}
+ a-=cp;const goods=a;
  const adv=pay=="adv"?Math.round(a*.05):0;a-=adv;
- return{orig,sub,sale,hs,n,cp,adv,total:a}}
+ /* سیل کے دوران FREEMIN سے کم آرڈر پر ڈیلیوری چارجز کل رقم میں شامل */
+ const on=anySale(),dlv=on&&goods<FREEMIN?DELIV:0,left=dlv?FREEMIN-goods:0;a+=dlv;
+ return{orig,sub,sale,hs,n,cp,short,adv,on,goods,dlv,left,total:a}}
 const IC={wa:'<svg viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.5 0 .17 5.33.17 11.88c0 2.09.55 4.13 1.59 5.93L0 24l6.35-1.66a11.87 11.87 0 0 0 5.7 1.45h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.42-8.43zM12.06 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.77.99 1.01-3.67-.24-.38a9.87 9.87 0 0 1-1.51-5.27c0-5.46 4.45-9.9 9.92-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.45 9.92-9.9 9.92zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>',
 fb:'<svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.5-3.4h-3.3V8.3c0-1 .4-1.7 1.8-1.7h1.6V3.5c-.3 0-1.300-.2-2.500-.2-2.500 0-4.200 1.500-4.200 4.300v2.800H7.400v3.400h2.800V22z"/></svg>',
 ig:'<svg class=ln viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>',
@@ -33,11 +44,11 @@ tt:'<svg viewBox="0 0 24 24"><path d="M16.6 2h-3.2v13.2a2.700 2.700 0 1 1-2.700-
 function lay(){
  const mi=[[BS()||"./","🏠 ہوم"],["MED","💊 ادویات"],[BS()+"tracking","📦 اپنا آرڈر ٹریک کریں","mtk"],[gu("diseases"),"📖 بیماریاں اور ان کے علاج"],[gu("about"),"ℹ️ ہمارا تعارف"],[gu("terms"),"📄 شرائط و ضوابط"]],
   medG=()=>`<div class=mg><button type=button class=mgb id=mgb aria-expanded=false aria-controls=mgl><span>💊 ادویات</span><span class=mga>▾</span></button><div class=mgl id=mgl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>`;
- document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 پورے پاکستان میں فری ہوم ڈیلیوری</div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search placeholder="پروڈکٹ کا نام تلاش کریں…" autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
+ document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 <span class=ftx>${freeTxt()}</span></div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search placeholder="پروڈکٹ کا نام تلاش کریں…" autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
  const op=v=>$("#dr").classList.toggle("on",v);$("#mb").onclick=()=>op(1);$("#dx").onclick=()=>op(0);{const g=$("#mgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}$("#dr").onclick=e=>{if(e.target.id=="dr")op(0)};
  const so=(h,i,l)=>`<a href="${h}" target=_blank rel=noopener aria-label="${l}">${IC[i]}</a>`;
  document.body.insertAdjacentHTML("beforeend",`<footer><div class=ft>
- <div class=ft-tr><div><i>💵</i><span><b>کیش آن ڈیلیوری</b><small>وصول کر کے ادائیگی</small></span></div><div><i>🚚</i><span><b>فری ہوم ڈیلیوری</b><small>پورے پاکستان میں</small></span></div><div><i>🌿</i><span><b>100% ہربل</b><small>خالص جڑی بوٹیاں</small></span></div><div><i>✅</i><span><b>محفوظ پیکنگ</b><small>جانچ کے بعد روانگی</small></span></div></div>
+ <div class=ft-tr><div><i>💵</i><span><b>کیش آن ڈیلیوری</b><small>وصول کر کے ادائیگی</small></span></div><div><i>🚚</i><span><b>فری ہوم ڈیلیوری</b><small class=fts>${anySale()?fmt(FREEMIN)+" یا زائد پر":"پورے پاکستان میں"}</small></span></div><div><i>🌿</i><span><b>100% ہربل</b><small>خالص جڑی بوٹیاں</small></span></div><div><i>✅</i><span><b>محفوظ پیکنگ</b><small>جانچ کے بعد روانگی</small></span></div></div>
  <div class=ft-mn>
  <div class=ft-br><img src=logo.webp alt="عارفی دارالشفاء"><p>خالص جڑی بوٹیوں سے تیار کردہ ادویات، پورے پاکستان میں ہوم ڈیلیوری کے ساتھ۔</p></div>
  <div class=ft-cat><h4>ادویات کی اقسام</h4><div class=ft-cl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>
@@ -45,8 +56,34 @@ function lay(){
  <div class=ft-ct><h4>رابطہ</h4><a class=wb href="${wa("I'm from arfidarushifa.pk")}" target=_blank rel=noopener>${IC.wa}<bdi dir=ltr>0311-1307530</bdi></a><div class=tm>🕘 ہفتہ تا جمعرات<br>صبح 9 تا شام 5 بجے</div></div>
  </div>
  <div class=ft-bt><div class=cr>© عارفی دارالشفاء — جملہ حقوق محفوظ ہیں</div><button type=button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ اوپر جائیں</button></div></div></footer><button type=button class=fab id=hf aria-label="اپنی صحت کے متعلق مشورہ کریں">اپنی صحت کے متعلق مشورہ کریں</button><div id=toast></div>`);
- badge();search();hfInit();saleCss();
- try{const pc=popCode();if(pc&&!isTrk()&&!sessionStorage.getItem("pp")){sessionStorage.setItem("pp",1);setTimeout(()=>popup(pc),800)}}catch(e){}}
+ badge();search();hfInit();saleCss();saleWatch();
+ const codePop=()=>{try{const pc=popCode();if(pc&&!isTrk()&&!sessionStorage.getItem("pp")){sessionStorage.setItem("pp",1);setTimeout(()=>popup(pc),800)}}catch(e){}};
+ /* پہلے تصویر والا پاپ اپ (اگر لگا ہو)، اس کے بند ہونے کے بعد ڈسکاؤنٹ کوڈ والا */
+ if(!imgPop(codePop))codePop()}
+/* ===== تصویر والا پاپ اپ (ایڈمن پینل ← پاپ اپ ٹیب) ===== */
+function imgPop(next){const src=typeof SITE_DISC!=="undefined"&&SITE_DISC&&SITE_DISC.popimg;if(!src||isTrk())return false;
+ /* ویب سائٹ کھولنے یا ریفریش کرنے پر دکھتا ہے، اندر ایک صفحے سے دوسرے پر جاتے ہوئے نہیں */
+ try{const nav=performance.getEntriesByType("navigation")[0],skip=sessionStorage.getItem("noip");sessionStorage.removeItem("noip");
+  if(sessionStorage.getItem("ip")==src&&(skip||!(nav&&nav.type=="reload")))return false}catch(e){}
+ const im=new Image();im.alt="اعلان";
+ im.onerror=next;
+ im.onload=()=>{try{sessionStorage.setItem("ip",src)}catch(e){}
+  document.head.insertAdjacentHTML("beforeend",`<style>#ipo{position:fixed;inset:0;z-index:400;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#ipo .ipb{position:relative;width:min(100%,520px,88vh)}#ipo img{display:block;width:100%;height:auto;border-radius:14px;-webkit-touch-callout:none}#ipo button{position:absolute;top:8px;left:8px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#000c;color:#fff;font:700 1.5rem/1 sans-serif;padding:0 0 3px;cursor:pointer}</style>`);
+  const o=document.createElement("div");o.id="ipo";o.innerHTML='<div class=ipb><button type=button aria-label="بند کریں">×</button></div>';o.firstChild.prepend(im);
+  /* ایک انگلی کا ٹیپ (کہیں بھی) بند کرتا ہے؛ دو انگلیوں سے بڑا کرنے یا سرکانے پر بند نہیں ہوتا */
+  let two=0;const mt=e=>{if(e.touches.length>1)two=Date.now()};
+  o.addEventListener("touchstart",mt,{passive:true});o.addEventListener("touchend",mt,{passive:true});
+  const key=e=>{if(e.key=="Escape")close()},close=()=>{o.remove();document.removeEventListener("keydown",key);next()};
+  o.addEventListener("click",e=>{e.stopPropagation();if(Date.now()-two<600)return;close()});
+  document.addEventListener("keydown",key);document.body.appendChild(o)};
+ im.src=src;return true}
+/* ===== سیل شروع/ختم ہوتے ہی صفحہ خود تازہ ہو جائے ===== */
+function saleWatch(){const S=(typeof DSALE!=="undefined"&&DSALE)||{},sig=()=>[saleAct(S.site),...(S.items||[]).map(saleAct)].join();let last=sig();
+ setInterval(()=>{const now=sig();if(now==last)return;last=now;
+  $$(".ftx").forEach(e=>e.textContent=freeTxt());$$(".fts").forEach(e=>e.textContent=anySale()?fmt(FREEMIN)+" یا زائد پر":"پورے پاکستان میں");
+  if(isTrk())return;
+  if($("#pob"))cdraw();else if(typeof PP!="undefined"&&PP)pdraw();
+  else{try{sessionStorage.setItem("noip",1)}catch(e){}location.reload()}},1000)}
 /* آرڈر ٹریکنگ کا صفحہ (/tracking، /tracking.html، /tracking/Arfi-...) — یہاں کوئی پاپ اپ نہیں آتا */
 const isTrk=()=>/(^|\/)tracking(\.html)?(\/|$)/i.test(location.pathname);
 const popCode=()=>{if(siteSaleOn())return null;return DCODES.find(c=>c.popup&&c.on!==false&&!(c.exp&&new Date(c.exp+"T23:59:59")<new Date()))||null};
@@ -153,7 +190,8 @@ function reviewsSec(p){const r=p.r||[];if(!r.length)return"";const av=(r.reduce(
 /* ریویو سلائیڈر: ایک وقت میں ایک ریویو، اردو میں دائیں سے بائیں */
 function rsGo(b,d){const el=b.parentNode.querySelector(".rsl"),rtl=getComputedStyle(el).direction=="rtl";el.scrollBy({left:d*(rtl?-1:1)*(el.children[0].offsetWidth+12),behavior:"smooth"})}
 function rsUp(el){const w=el.parentNode,k=el.children.length,st=el.children[0].offsetWidth+12,x=Math.abs(el.scrollLeft),i=Math.min(k-1,Math.round(x/st)),c=w.nextElementSibling;w.querySelector(".pv").disabled=x<4;w.querySelector(".nx").disabled=x+el.clientWidth>=el.scrollWidth-4;if(c&&c.classList.contains("rsc"))c.textContent=(i+1)+" / "+k}
-function faqSec(){return secHead("زیادہ پوچھے جانے والے سوالات","آرڈر، ڈیلیوری اور ادائیگی کے بارے میں اکثر پوچھے گئے سوالات")+`<div class=faq>${FAQ.map(f=>`<div class=fq><button class=fqb onclick="fqt(this)"><span>${f[0]}</span><i></i></button><div class=fa><div><p>${f[1]}</p></div></div></div>`).join("")}</div>`}
+function faqSec(){const F=anySale()?[[FAQ[0][0],"جی ہاں، کیش آن ڈیلیوری کی سہولت موجود ہے۔ سیل کے دوران "+freeTxt()+" ہے، اس سے کم کے آرڈر پر "+fmt(DELIV)+" ڈیلیوری چارجز کل رقم میں شامل ہوتے ہیں۔ کیش آن ڈیلیوری کی صورت میں "+fmt(DELIV)+" ایڈوانس جمع کروانے ہوتے ہیں اور باقی رقم آپ ادویات وصول کرتے وقت ادا کرتے ہیں۔"],...FAQ.slice(1)]:FAQ;
+ return secHead("زیادہ پوچھے جانے والے سوالات","آرڈر، ڈیلیوری اور ادائیگی کے بارے میں اکثر پوچھے گئے سوالات")+`<div class=faq>${F.map(f=>`<div class=fq><button class=fqb onclick="fqt(this)"><span>${f[0]}</span><i></i></button><div class=fa><div><p>${f[1]}</p></div></div></div>`).join("")}</div>`}
 function fqt(b){const it=b.parentNode,on=it.classList.contains("on");$$(".fq.on").forEach(x=>x.classList.remove("on"));if(!on)it.classList.add("on")}
 
 /* ===== صحت کے مشورے کا بٹن اور تشخیصی فارم (مرد / خواتین / عمومی) ===== */

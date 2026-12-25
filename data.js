@@ -1,5 +1,5 @@
 // ===== سائٹ کی ترتیبات =====
-const WA="923111307530",DELIV=400;
+const WA="923111307530";
 // سائٹ کا بنیادی پتہ (آخر میں / نہ لگائیں)۔ canonical، Open Graph اور شیئر بٹن کے لنک صرف اسی سے بنتے ہیں۔
 // ڈومین بدلنے پر صرف یہ ایک لائن بدلیں، پھر ایڈمن پینل ← بیک اپ ٹیب ← "SEO ٹیگز دوبارہ بنائیں" دبائیں۔
 const SITE_URL="https://www.arfidarushifa.pk";
@@ -17,6 +17,11 @@ const FB={db:"https://arfi-shop-default-rtdb.firebaseio.com",key:"AIzaSyCauNHCMr
 const _SD=typeof SITE_DISC!=="undefined"&&SITE_DISC?SITE_DISC:null;
 const DCODES=_SD?(_SD.codes||[]):Object.keys(CODES).map(k=>({id:k,k:k.toUpperCase(),type:"pct",val:CODES[k].pct,max:0,exp:CODES[k].exp||"",popup:!!CODES[k].popup,on:true}));
 const DSALE=_SD?(_SD.sale||{}):{};
+// ===== ڈیلیوری سیٹنگ: ایڈمن پینل ← ڈسکاؤنٹ ٹیب سے بدلتی ہے =====
+const _SH=(_SD&&_SD.ship)||{},_num=(v,d)=>v===""||v==null||isNaN(v)?d:Number(v);
+const DELIV=_num(_SH.fee,350),      // ڈیلیوری چارجز
+      FREEMIN=_num(_SH.free,2000),  // سیل کے دوران اتنی یا زیادہ رقم پر ڈیلیوری فری
+      CODEMIN=_num(_SH.codeMin,1500); // ڈسکاؤنٹ کوڈ کے بعد کم از کم آرڈر (پاپ اپ والے کوڈ پر لاگو نہیں)
 // کیٹیگریز: [id, نام, ایموجی, کسٹم لنک]
 const CATS=[["all","تمام ادویات","🌿","all-medicine"],["c","بچوں کی ادویات","🧒","children-medicine"],["m","مردوں کی ادویات","👨","mens-medicine"],["w","عورتوں کی ادویات","👩","womens-medicine"],["s","معدے کی ادویات","🍃","stomach-medicine"],["k","جلد کی ادویات","✨","skin-medicine"],["d","شوگر و بلڈ پریشر","🩸","sugar-bp-medicine"],["j","جوڑوں اور درد","🦴","joints-pain-medicine"],["g","کمزوری و طاقت","💪","weakness-tonic-medicine"],["f","بخار و موسمی امراض","🌡️","fever-seasonal-medicine"],["o","قدرتی اشیاء","🍯","natural-products"],["u","گردہ و مثانہ","💧","kidney-bladder-medicine"]];
 // باقی صفحات کے کسٹم لنک (پروڈکٹس کے لنک products.js میں ہر پروڈکٹ کے "s" میں ہیں)
