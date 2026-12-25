@@ -89,7 +89,8 @@ function trk(q0){
  dsc=(k,t)=>{const x=bd(t);return k==0?(x?`آپ کا آرڈر ${x} کو پیک کر دیا گیا ہے۔`:'آپ کا آرڈر پیک کر دیا گیا ہے۔'):k==1?(x?`آپ کا پارسل ${x} کو روانہ کیا گیا۔`:'آپ کا پارسل روانہ کیا گیا۔'):x},
  draw=d=>{const i=SS.indexOf(d.status),ret=d.status==RET,self=d.self&&!!d.courier;
   let h=`<div class="box trk-h"><div><small>آرڈر نمبر</small><b dir=ltr>${E(d.no)}</b></div><div><small>منزل</small><b>${E(d.city)||'—'}</b></div></div>`;
-  if(ret)h+=`<div class="box trk-cur ret"><i>↩️</i><div><small>موجودہ صورتحال</small><b>پارسل واپس آ چکا ہے</b></div></div><div class="box trk-nf"><p>یہ پارسل واپس آ چکا ہے۔ مزید معلومات کے لیے براہِ کرم واٹس ایپ پر رابطہ کریں۔</p>${waB(d.no)}</div>`;
+  if(d.status=='موصول'){const x=Date.now()-Date.parse(d.up)>3456e5;h+=`<div class="box trk-cur${x?' ret':''}"><i>${x?'❌':'🧾'}</i><div><small>موجودہ صورتحال</small><b>${x?'آپ کا آرڈر کینسل کر دیا گیا ہے':'آپ کا آرڈر موصول ہو گیا ہے'}</b></div></div>${x?`<div class="box trk-nf"><p>مزید معلومات کے لیے واٹس ایپ پر رابطہ کریں۔</p>${waB(d.no)}</div>`:''}`}
+  else if(ret)h+=`<div class="box trk-cur ret"><i>↩️</i><div><small>موجودہ صورتحال</small><b>پارسل واپس آ چکا ہے</b></div></div><div class="box trk-nf"><p>یہ پارسل واپس آ چکا ہے۔ مزید معلومات کے لیے براہِ کرم واٹس ایپ پر رابطہ کریں۔</p>${waB(d.no)}</div>`;
   else if(i<0)h+=`<div class="box trk-cur"><i>📦</i><div><small>موجودہ صورتحال</small><b>${E(d.status)}</b></div></div>`;
   else{
    h+=`<div class="box trk-cur"><i>${TI[i]}</i><div><small>موجودہ صورتحال</small><b>${TT[i]}</b></div></div>`;
@@ -111,7 +112,7 @@ function trk(q0){
    const d=parse(await r.json());if(my!=tok)return;
    if(!d.status){box.innerHTML=nfH(no);return}
    draw(d)}catch(e){if(my==tok)box.innerHTML=erH()}};
- $('#m').innerHTML=`<div class="sh ch"><h2>اپنا آرڈر ٹریک کریں</h2><div class=sd><i></i></div></div><div class="box trk-f"><form id=tf autocomplete=off><label for=tq>آرڈر نمبر لکھیں</label><div class=trk-r><input id=tq type=text dir=ltr placeholder="Arfi-0112123" autocapitalize=off autocorrect=off spellcheck=false enterkeyhint=search value="${E(q0)}"><button class=btn type=submit>ٹریک کریں</button></div><small>آرڈر نمبر آپ کو واٹس ایپ میسج میں بھیجا گیا تھا۔</small></form></div><div id=tr></div>`;
+ $('#m').innerHTML=`<div class="sh ch"><h2>اپنا آرڈر ٹریک کریں</h2><div class=sd><i></i></div></div><div class="box trk-f"><form id=tf autocomplete=off><label for=tq>آرڈر نمبر لکھیں</label><div class=trk-r><input id=tq type=text dir=ltr placeholder="Arfi-0112123" autocapitalize=off autocorrect=off spellcheck=false enterkeyhint=search value="${E(q0)}"><button class=btn type=submit>ٹریک کریں</button></div><small>آرڈر نمبر آپ کو آرڈر کرتے وقت یا واٹس ایپ میسج میں ملا تھا۔</small></form></div><div id=tr></div>`;
  $('#tf').addEventListener('submit',e=>{e.preventDefault();go($('#tq').value,true)});
  $('#tr').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
   if(b.id=='trf'||b.id=='trr')go(cur,false);
@@ -173,22 +174,50 @@ async function ap(){const k=$('#cd').value.trim().toUpperCase(),o=DCODES.find(x=
 if(!o||(o.exp&&new Date(o.exp+'T23:59:59')<new Date())){$('#cm').textContent='❌ کوڈ درست نہیں یا اس کی مدت ختم ہو چکی ہے';return}
 if(o.max>0&&FBOK()){try{const u=Number(await fbGet('uses/'+o.id))||0;if(u>=o.max){$('#cm').textContent='❌ یہ کوڈ استعمال کی مقررہ حد پوری کر چکا ہے';return}}catch(e){$('#cm').textContent='❌ کوڈ چیک نہیں ہو سکا، دوبارہ کوشش کریں';return}}
 code=mkCode(o);cdraw();const t=calc(ld(),code,pay);if(t.short)toast(fmt(t.short)+' کی مزید شاپنگ کریں')}
+const FSDB='projects/arfi-darushifa/databases/(default)/documents',FSK='AIzaSyBOFklRCUWWgXlMXXqOE3-P3jpUb1_kcdc',FSU='https://firestore.googleapis.com/v1/';
+function fixPh(v){let d=String(v||'').replace(/[۰-۹]/g,x=>x.charCodeAt(0)-1776).replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/\D/g,'').replace(/^00/,'');if(/^920?3\d{9}$/.test(d))d='0'+d.slice(-10);else if(/^3\d{9}$/.test(d))d='0'+d;return/^03\d{9}$/.test(d)?d:''}
+document.addEventListener('change',e=>{if(e.target.id=='ph'){const p=fixPh(e.target.value);if(p)e.target.value=p;else if(e.target.value.trim())toast('موبائل نمبر درست نہیں، 11 ہندسے لکھیں (مثلاً 03001234567)')}});
+const fsGet=async p=>{const r=await fetch(FSU+FSDB+'/'+p+'?key='+FSK,{cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw new Error('fs');return r.json()},
+fsF=o=>{const f={};for(const k in o)f[k]=typeof o[k]=='number'?{integerValue:String(o[k])}:{stringValue:String(o[k])};return f};
+/* آرڈر نمبر: کاؤنٹر، ویب آرڈر اور ٹریکنگ ایک ساتھ محفوظ ہوتے ہیں */
+async function newWebOrder(o){const key=o.phone+'|'+o.items;let old=null;try{old=JSON.parse(localStorage.getItem('arfi_pend'))}catch(e){}
+ if(old&&old.key==key){const d=await fsGet('public_tracking/'+old.no);if(d&&d.fields.rid&&d.fields.rid.stringValue==old.rid)return old.no}
+ const rid=Math.random().toString(36).slice(2);
+ for(let i=0;i<6;i++){const c=await fsGet('public_counter/order');if(!c)throw new Error('counter');
+  const seq=Number(c.fields.n.integerValue)+1,pk=new Date(Date.now()+18e6).toISOString(),no='Arfi-'+pk.slice(8,10)+pk.slice(5,7)+seq,at=new Date().toISOString(),
+  w=(p,f,pre)=>({update:{name:FSDB+'/'+p,fields:fsF(f)},currentDocument:pre});
+  try{localStorage.setItem('arfi_pend',JSON.stringify({key,no,rid}))}catch(e){}
+  const r=await fetch(FSU+FSDB+':commit?key='+FSK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[
+   w('public_counter/order',{n:seq},{updateTime:c.updateTime}),
+   w('web_orders/'+no,{...o,no,seq,at},{exists:false}),
+   w('public_tracking/'+no,{no,status:'موصول',city:o.city,updatedAt:at,rid},{exists:false})]})});
+  if(r.ok)return no;if(r.status==403)throw new Error('rules');
+  await new Promise(x=>setTimeout(x,300+Math.random()*700))}
+ throw new Error('busy')}
+function copyTx(t,b){const ok=()=>b.textContent='✔ کاپی ہو گیا',fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()}
+function orderDone(no){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+ const link=SITE_URL+'/tracking/'+no;
+ d.innerHTML=`<div class=box style="max-width:380px;width:100%;text-align:center;max-height:90vh;overflow:auto"><h3>✅ شکریہ! آپ کا آرڈر موصول ہو گیا</h3><small>آپ کا آرڈر نمبر</small><h2 dir=ltr>${no}</h2><button class=btn data-c="${no}">📋 آرڈر نمبر کاپی کریں</button><p>اس نمبر سے مینیو کے «اپنا آرڈر ٹریک کریں» صفحے پر آرڈر ٹریک کریں، یا واٹس ایپ پر معلومات لیں۔ ہماری ٹیم ادائیگی کے لیے آپ سے رابطہ کرے گی، 4 دن میں تصدیق نہ ہونے پر آرڈر کینسل ہو جائے گا۔</p><button class="btn lt" data-c="${link}">🔗 ٹریکنگ لنک کاپی کریں</button><a class="btn wa" target=_blank href="${wa('میرا آرڈر نمبر '+no+' ہے، مجھے اس کی معلومات چاہیے')}">واٹس ایپ پر رابطہ کریں</a><button class="btn lt" data-x=1>بند کریں</button></div>`;
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)d.remove();else copyTx(b.dataset.c,b)};document.body.appendChild(d)}
 async function place(){const c=ld(),nm=$('#nm').value.trim(),ph=$('#ph').value.trim(),ct=$('#ct').value.trim(),ad=$('#ad').value.trim();
 if(!nm||!ph||!ct||!ad){toast('نام، موبائل، پتہ اور شہر لازمی ہیں');return}
+const p11=fixPh(ph);if(!p11){toast('موبائل نمبر درست نہیں، 11 ہندسے لکھیں (مثلاً 03001234567)');return}$('#ph').value=p11;
 const t=calc(c,code,pay),rest=Math.max(0,t.total-DELIV);
 let m='السلام علیکم! میں یہ آرڈر کرنا چاہتا ہوں:\n\n'+c.map((l,i)=>{const pr=gp(l.id),S=saleOf(pr);return (i+1)+') '+pr.n+' ('+pr.v[l.v][0]+') × '+l.q+' = '+fmt(lp(l)*l.q)+(S?' [سیل '+S.pct+'% آف]':'')}).join('\n')+'\n\nپروڈکٹس کی رقم: '+fmt(t.orig);
 if(t.sale)m+='\nسیل ڈسکاؤنٹ: -'+fmt(t.sale);
 if(t.cp)m+='\nکوڈ ڈسکاؤنٹ (کوڈ: '+code.k+' — '+dlab(code)+'): -'+fmt(t.cp);if(t.adv)m+='\nایڈوانس ڈسکاؤنٹ: -'+fmt(t.adv);
 m+='\nڈیلیوری: '+(t.dlv?'+'+fmt(t.dlv):'فری');
-m+='\n*کل رقم: '+fmt(t.total)+'*\nادائیگی: '+(pay=='adv'?'ایڈوانس پیمنٹ':'کیش آن ڈیلیوری (ڈیلیوری چارجز '+fmt(DELIV)+' ایڈوانس، باقی '+fmt(rest)+' کورئیر کو)')+'\n\nنام: '+nm+'\nموبائل: '+ph+'\nپتہ: '+ad+'، '+$('#lm').value+'، '+ct+($('#sh').value?'\nدکان/بازار: '+$('#sh').value:'');
+m+='\n*کل رقم: '+fmt(t.total)+'*\nادائیگی: '+(pay=='adv'?'ایڈوانس پیمنٹ':'کیش آن ڈیلیوری (ڈیلیوری چارجز '+fmt(DELIV)+' ایڈوانس، باقی '+fmt(rest)+' کورئیر کو)')+'\n\nنام: '+nm+'\nموبائل: '+p11+'\nپتہ: '+ad+'، '+$('#lm').value+'، '+ct+($('#sh').value?'\nدکان/بازار: '+$('#sh').value:'');
 if(!FBOK()){window.open(wa(m),'_blank');return}
 const b=$('#pob');b.disabled=true;b.textContent='⏳ آرڈر بھیجا جا رہا ہے...';
 try{
  if(t.cp&&code.max>0){const u=Number(await fbGet('uses/'+code.id))||0;if(u>=code.max){code=null;toast('❌ یہ کوڈ استعمال کی مقررہ حد پوری کر چکا ہے');cdraw();return}}
- await fbPost('orders',{text:m,n:nm,p:ph,ct,tot:t.total,at:new Date().toISOString()});
+ const no=await newWebOrder({name:nm,phone:p11,city:ct,items:m,total:Math.round(t.total)});
+ try{await fbPost('orders',{text:'آرڈر نمبر: '+no+'\n'+m,n:nm,p:p11,ct,tot:t.total,at:new Date().toISOString()})}catch(e){}
  if(t.cp&&code.max>0){try{await fbPut('uses/'+code.id,{'.sv':{increment:1}})}catch(e){}}
  sv([]);code=null;try{sessionStorage.removeItem('arfi_code')}catch(e){}cdraw();
- thanks('آپ کے آرڈر کرنے کا بہت شکریہ!','آپ کے آرڈر کی تفصیلات ہمارے پاس پہنچ چکی ہیں۔ اگلے 24 گھنٹوں میں ہماری ٹیم آپ سے رابطہ کرے گی۔')
+ try{localStorage.removeItem('arfi_pend')}catch(e){}
+ orderDone(no)
 }catch(e){b.disabled=false;b.textContent='✅ آرڈر پلیس کریں';const o=$('#pfb');if(o)o.remove();
  b.insertAdjacentHTML('afterend','<div class=info id=pfb style="margin-top:8px">آرڈر براہِ راست جمع نہیں ہو سکا۔ دوبارہ کوشش کریں، یا واٹس ایپ پر بھیج دیں:<br><a class="btn wa" target=_blank href="'+wa(m)+'" style="margin-top:6px">واٹس ایپ پر آرڈر بھیجیں</a></div>')}}
 
