@@ -1,3 +1,10 @@
+/* ---- ریٹرن اور ریفنڈ پالیسی ---- */
+PG.ret='return-and-refund-policy';
+function ret(){document.title='ریٹرن اور ریفنڈ پالیسی | عارفی دارالشفاء';const sec=(h,L)=>'<div class=box><b>'+h+'</b><ul style="padding-right:20px">'+L.map(x=>'<li style="margin-bottom:8px">'+x+'</li>').join('')+'</ul></div>';
+ $('#m').innerHTML='<h2>ریٹرن اور ریفنڈ پالیسی</h2>'+sec('📦 واپسی کی شرائط',['تمام ادویات صرف سیل بند حالت میں قابلِ واپسی ہیں۔ کھلنے کے بعد واپسی ممکن نہیں۔','قدرتی اشیاء (سلاجیت، شہد وغیرہ) کی چیک وارنٹی ہے۔ چیک کرنے پر پسند نہ آئیں تو واپس کی جا سکتی ہیں۔','واپس بھجوانے کی ذمہ داری اور ڈاک خرچ خریدار کے ذمہ ہو گا۔'])
+ +sec('🔍 پارسل وصول کرتے وقت',['پھٹا ہوا یا کھلا ہوا پارسل وصول نہ کریں۔ ایسا پارسل وصول کرنے کی صورت میں عارفی دارالشفاء ذمہ دار نہیں ہو گا۔','پارسل کھولتے وقت ویڈیو لازمی بنائیں۔ کسی چیز کے کم یا غائب ہونے کا کلیم ویڈیو کے بغیر قبول نہیں ہو گا۔'])
+ +sec('💰 ریفنڈ',['ایڈوانس پیمنٹ والے آرڈر کی رقم واپس پارسل ہمیں وصول ہونے کے بعد 7 کاروباری دنوں میں ریفنڈ کی جائے گی۔','کیش آن ڈیلیوری والے آرڈر کی رقم واپس پارسل ہمیں وصول ہونے کے بعد 21 کاروباری دنوں میں ریفنڈ کی جائے گی۔','پارسل کورئیر میں بک ہونے کے بعد آرڈر کینسل کرنے کی صورت میں ڈیلیوری چارجز ادا کرنا ہوں گے۔'])
+ +'<div class=box>رابطہ: ہفتہ تا جمعرات، صبح 9 سے شام 5 بجے، کال یا واٹس ایپ <bdi dir=ltr>0311-1307530</bdi></div>'}
 /* تمام صفحات کا کوڈ یہاں ہے۔ ہر .html فائل اور ہر فولڈر کی index.html ایک ہی خالی ڈھانچہ ہے، صفحہ لنک دیکھ کر خود بنتا ہے */
 lay();
 /* ---- SEO / شیئر کے مددگار (SITE_URL صرف data.js میں ہے) ---- */
@@ -20,16 +27,16 @@ function route(){
  rel=rel.replace(/(^|\/)index\.html$/,'').replace(/\/+$/,'');
  const tk=rel.match(/^tracking(?:\.html)?(?:\/(.*))?$/i);if(tk)return['trk',tk[1]||Q.get('no')||''];
  if(/^akseer-arfi-disclaimer(?:\.html)?$/i.test(rel))return['dpg'];
- const F={'':['home'],'product.html':['prod',Q.get('id')],'category.html':['cat',Q.get('c')||'all'],'diseases.html':['dis'],'about.html':['about'],'terms.html':['terms'],'cart.html':['cart'],'reviews.html':['rev'],'reviews':['rev']};
+ const F={'':['home'],'product.html':['prod',Q.get('id')],'category.html':['cat',Q.get('c')||'all'],'diseases.html':['dis'],'about.html':['about'],'terms.html':['terms'],'return-and-refund-policy.html':['ret'],'cart.html':['cart'],'reviews.html':['rev'],'reviews':['rev']};
  if(F[rel])return F[rel];
  rel=rel.replace(/\.html$/,'');
  const c=CATS.find(x=>x[3]==rel);if(c)return['cat',c[0]];
- for(const k of ['diseases','about','terms','cart'])if(PG[k]==rel)return[{diseases:'dis'}[k]||k];
+ for(const k of ['diseases','about','terms','cart','ret'])if(PG[k]==rel)return[{diseases:'dis'}[k]||k];
  const p=P.find(x=>(x.s||x.id)==rel)||P.find(x=>x.id==rel);
  return p?['prod',p.id]:['nf'];}
 const R=route();
 try{seoRoute(R)}catch(e){}
-({home,cat,dis,about,terms,cart,prod,nf,rev,trk,dpg})[R[0]](R[1]);
+({home,cat,dis,about,terms,cart,prod,nf,rev,trk,dpg,ret})[R[0]](R[1]);
 
 function home(){
  let t=P.map((p,i)=>[p,(p.r||[]).length,i]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6).map(x=>x[0]);
@@ -168,7 +175,7 @@ ${dbox}
 <div class=box><b>ادائیگی کا طریقہ</b><br><label><input type=radio name=py style=width:auto ${pay=='cod'?'checked':''} onchange="pay='cod';cdraw()"> کیش آن ڈیلیوری</label><br><label><input type=radio name=py style=width:auto ${pay=='adv'?'checked':''} onchange="pay='adv';cdraw()"> ایڈوانس پیمنٹ (اضافی 5% ڈسکاؤنٹ)</label>
 <div class=info>${pay=='adv'?'آرڈر پلیس کرنے کے بعد ہماری ٹیم آپ سے رابطہ کر کے اکاؤنٹ نمبر فراہم کر دے گی۔':t.dlv?'کیش آن ڈیلیوری کی صورت میں '+fmt(DELIV)+' ڈیلیوری چارجز ایڈوانس وصول کیے جاتے ہیں (یہ کل رقم میں شامل ہیں)۔ آپ باقی '+fmt(rest)+' ڈیلیوری کے وقت کورئیر کو ادا کریں گے۔ ہماری ٹیم آپ سے رابطہ کر کے اکاؤنٹ نمبر فراہم کر دے گی۔':'کیش آن ڈیلیوری کی صورت میں ڈیلیوری چارجز ایڈوانس وصول کیے جاتے ہیں۔ ہماری ہوم ڈیلیوری فری ہے، مگر کورئیر کو Rs. '+DELIV+' ڈیلیوری چارجز دینا ہوتے ہیں۔ آپ باقی Rs. '+rest+' ڈیلیوری کے وقت کورئیر کو ادا کریں گے۔ ڈیلیوری چارجز کی ادائیگی کے لیے ہماری ٹیم آپ سے رابطہ کر کے اکاؤنٹ نمبر فراہم کر دے گی۔'}</div></div>
 <div class=box><table class=sum width=100%><tr><td>پروڈکٹس (${t.n})<td>${fmt(t.orig)}${t.sale?'<tr><td>سیل ڈسکاؤنٹ<td>- '+fmt(t.sale):''}${t.cp?'<tr><td>کوڈ ڈسکاؤنٹ ('+code.k+' — '+dlab(code)+')<td>- '+fmt(t.cp):''}${t.adv?'<tr><td>ایڈوانس ڈسکاؤنٹ 5%<td>- '+fmt(t.adv):''}<tr><td>ڈیلیوری<td>${t.dlv?'+ '+fmt(t.dlv):'فری'}<tr class=tt><td>کل رقم<td>${fmt(t.total)}</table></div>
-<div class=box><b>ڈیلیوری کی تفصیل</b><input id=nm placeholder="آپ کا نام"><input id=ph type=tel placeholder="موبائل نمبر"><input id=ad placeholder="گلی نمبر، مکان نمبر"><input id=lm placeholder="مشہور جگہ / محلے کا نام"><input id=ct placeholder="شہر کا نام"><input id=sh placeholder="دکان کا نام، بازار (اگر دکان پر منگوانا ہو)"><button class="btn wa" id=pob onclick=place()>✅ آرڈر پلیس کریں</button></div>`}
+<div class=box><b>ڈیلیوری کی تفصیل</b><input id=nm placeholder="آپ کا نام"><input id=ph type=tel placeholder="موبائل نمبر"><input id=ad placeholder="گلی نمبر، مکان نمبر"><input id=lm placeholder="مشہور جگہ / محلے کا نام"><input id=ct placeholder="شہر کا نام"><input id=sh placeholder="دکان کا نام، بازار (اگر دکان پر منگوانا ہو)"><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type=checkbox style="width:auto;margin:0;flex:none" ${window.vipOk?'checked':''} onchange="window.vipOk=this.checked"><span>میرا نام اور نمبر محفوظ کریں تاکہ خاص آفرز کی اطلاع سب سے پہلے ملے</span></label><button class="btn wa" id=pob onclick=place()>✅ آرڈر پلیس کریں</button></div>`}
 function ch(i,d){const c=ld();c[i].q+=d;if(c[i].q<1)c.splice(i,1);sv(c);cdraw()}
 async function ap(){const k=$('#cd').value.trim().toUpperCase(),o=DCODES.find(x=>k&&String(x.k).toUpperCase()==k&&x.on!==false);
 if(!o||(o.exp&&new Date(o.exp+'T23:59:59')<new Date())){$('#cm').textContent='❌ کوڈ درست نہیں یا اس کی مدت ختم ہو چکی ہے';return}
@@ -195,9 +202,13 @@ async function newWebOrder(o){const key=o.phone+'|'+o.items;let old=null;try{old
   await new Promise(x=>setTimeout(x,300+Math.random()*700))}
  throw new Error('busy')}
 function copyTx(t,b){const ok=()=>b.textContent='✔ کاپی ہو گیا',fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()}
-function orderDone(no){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
- const link=SITE_URL+'/tracking/'+no;
- d.innerHTML=`<div class=box style="max-width:380px;width:100%;text-align:center;max-height:90vh;overflow:auto"><h3>✅ شکریہ! آپ کا آرڈر موصول ہو گیا</h3><small>آپ کا آرڈر نمبر</small><h2 dir=ltr>${no}</h2><button class=btn data-c="${no}">📋 آرڈر نمبر کاپی کریں</button><p>اس نمبر سے مینیو کے «اپنا آرڈر ٹریک کریں» صفحے پر آرڈر ٹریک کریں، یا واٹس ایپ پر معلومات لیں۔ ہماری ٹیم ادائیگی کے لیے آپ سے رابطہ کرے گی، 4 دن میں تصدیق نہ ہونے پر آرڈر کینسل ہو جائے گا۔</p><button class="btn lt" data-c="${link}">🔗 ٹریکنگ لنک کاپی کریں</button><a class="btn wa" target=_blank href="${wa('میرا آرڈر نمبر '+no+' ہے، مجھے اس کی معلومات چاہیے')}">واٹس ایپ پر رابطہ کریں</a><button class="btn lt" data-x=1>بند کریں</button></div>`;
+function orderDone(no){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,30,22,.75);display:flex;padding:14px;overflow:auto';
+ const bt='display:block;width:100%;box-sizing:border-box;border-radius:12px;padding:8px;margin-top:8px;font:inherit;text-decoration:none;text-align:center;cursor:pointer;',step=(n,x)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="flex:none;width:24px;height:24px;line-height:24px;border-radius:50%;background:#eef3ea;color:#1c3a2b;text-align:center;font:600 13px sans-serif">${n}</b><span>${x}</span></div>`;
+ d.innerHTML=`<div style="margin:auto;width:100%;max-width:370px;background:#fff;color:#1d2b22;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative">
+<div style="background:#1c3a2b;color:#fff;text-align:center;padding:16px 12px 10px"><div style="width:52px;height:52px;margin:auto;border-radius:50%;background:#c9a638;font:700 30px/52px sans-serif">✓</div><div style="font-size:1.25rem">آپ کا آرڈر موصول ہو گیا</div><small style="opacity:.8">خریداری کا شکریہ</small></div>
+<div style="padding:14px 16px 16px"><div style="border:2px dashed #c9a638;border-radius:14px;background:#fdfaf0;text-align:center;padding:8px"><small>آرڈر نمبر</small><div dir=ltr style="font:700 26px/1.4 sans-serif;letter-spacing:1px">${no}</div><button data-c="${no}" style="${bt}background:#1c3a2b;color:#fff;border:0">📋 نمبر کاپی کریں</button></div>
+<div style="margin:10px 0;font-size:.85rem">${step(1,'ہماری ٹیم ادائیگی کے لیے رابطہ کرے گی۔')}${step(2,'4 دن میں تصدیق نہ ہو تو آرڈر کینسل ہو جائے گا۔')}${step(3,'مینیو میں «اپنا آرڈر ٹریک کریں» سے صورتحال دیکھیں۔')}</div>
+<a target=_blank href="${wa('میرا آرڈر نمبر '+no+' ہے، مجھے اس کی معلومات چاہیے')}" style="${bt}background:#25d366;color:#fff">واٹس ایپ پر رابطہ کریں</a><button data-c="${SITE_URL}/tracking/${no}" style="${bt}background:#fff;color:#1c3a2b;border:1px solid #1c3a2b">🔗 ٹریکنگ لنک کاپی کریں</button><button data-x=1 style="${bt}background:none;border:0;color:#667">بند کریں</button></div></div>`;
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)d.remove();else copyTx(b.dataset.c,b)};document.body.appendChild(d)}
 async function place(){const c=ld(),nm=$('#nm').value.trim(),ph=$('#ph').value.trim(),ct=$('#ct').value.trim(),ad=$('#ad').value.trim();
 if(!nm||!ph||!ct||!ad){toast('نام، موبائل، پتہ اور شہر لازمی ہیں');return}
@@ -217,7 +228,7 @@ try{
  if(t.cp&&code.max>0){try{await fbPut('uses/'+code.id,{'.sv':{increment:1}})}catch(e){}}
  sv([]);code=null;try{sessionStorage.removeItem('arfi_code')}catch(e){}cdraw();
  try{localStorage.removeItem('arfi_pend')}catch(e){}
- orderDone(no)
+ orderDone(no);if(window.vipOk)saveVip(nm,p11)
 }catch(e){b.disabled=false;b.textContent='✅ آرڈر پلیس کریں';const o=$('#pfb');if(o)o.remove();
  b.insertAdjacentHTML('afterend','<div class=info id=pfb style="margin-top:8px">آرڈر براہِ راست جمع نہیں ہو سکا۔ دوبارہ کوشش کریں، یا واٹس ایپ پر بھیج دیں:<br><a class="btn wa" target=_blank href="'+wa(m)+'" style="margin-top:6px">واٹس ایپ پر آرڈر بھیجیں</a></div>')}}
 

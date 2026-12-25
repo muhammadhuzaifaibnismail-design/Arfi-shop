@@ -16,7 +16,12 @@ const lp=l=>{const p=gp(l.id);return sp(p,p.v[l.v][1])};
 const dlab=o=>o.type=="flat"?fmt(o.val):o.val+"%";
 const md=t=>t.split(/\n{2,}/).map(b=>b.startsWith('# ')?'<h3>'+b.slice(2)+'</h3>':b.startsWith('- ')?'<ul>'+b.split('\n').map(l=>'<li>'+l.replace(/^- /,'')+'</li>').join('')+'</ul>':'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const desc=p=>p.t?md(p.t):'';
-function add(id,v,q){const c=ld(),l=c.find(x=>x.id==id&&x.v==v);l?l.q+=q:c.push({id,v,q});sv(c);toast("✔ کارٹ میں شامل ہو گیا")}
+function add(id,v,q){const c=ld(),l=c.find(x=>x.id==id&&x.v==v);l?l.q+=q:c.push({id,v,q});sv(c);cartSheet(id,v,q)}
+function cartSheet(id,v,q){const p=gp(id),o=document.getElementById('cs');if(o)o.remove();const n=ld().reduce((s,l)=>s+l.q,0),d=document.createElement('div');d.id='cs';
+ d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
+ const bt='display:block;width:100%;box-sizing:border-box;border-radius:12px;padding:8px;margin-top:8px;font:inherit;text-align:center;text-decoration:none;cursor:pointer;';
+ d.innerHTML=`<div style="width:100%;max-width:440px;background:#fff;color:#1d2b22;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))"><b style="color:#1c7a43">✔ کارٹ میں شامل ہو گیا</b><div style="display:flex;gap:10px;align-items:center;margin:8px 0">${p.img?`<img src="${p.img}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<div>${p.n}<br><small>${p.v[v][0]} × ${q} — کارٹ میں کل ${n} آئٹم</small></div></div><a href="${gu('cart')}" style="${bt}background:#1c3a2b;color:#fff">🛒 چیک آؤٹ کریں</a><button data-x style="${bt}background:#fff;color:#1c3a2b;border:1px solid #1c3a2b">مزید شاپنگ کریں</button><a href="${cu(CATS[0])}" style="${bt}color:#1c3a2b">مزید ادویات دیکھیں ←</a></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove()};document.body.appendChild(d)}
 function card(p,rb){const S=saleOf(p),o=p.v[0][1],pr=S?sp(p,o):o,n=(p.r||[]).length;return`<a class=pc href="${pu(p)}"><div class=im>${p.img?`<img src=${p.img} alt="${p.n}" loading=lazy>`:""}${rb&&n?`<span class=rb>★ ${n}</span>`:""}${S?`<span class=sbd>${S.pct}% OFF</span>`:""}</div><h3>${p.n}</h3><div class=pr>${pr?(p.v.length>1?"From ":"")+(S?`<s class=op>${fmt(o)}</s> `:"")+fmt(pr):""}</div></a>`}
 /* کوئی بھی سیل (پوری سائٹ یا کسی پروڈکٹ پر) چل رہی ہو تو true */
 const anySale=()=>{const S=(typeof DSALE!=="undefined"&&DSALE)||{};return saleAct(S.site)||(S.items||[]).some(x=>saleAct(x)&&!!gp(x.id))};
@@ -52,7 +57,7 @@ function lay(){
  <div class=ft-mn>
  <div class=ft-br><img src=logo.webp alt="عارفی دارالشفاء"><p>خالص جڑی بوٹیوں سے تیار کردہ ادویات، پورے پاکستان میں ہوم ڈیلیوری کے ساتھ۔</p></div>
  <div class=ft-cat><h4>ادویات کی اقسام</h4><div class=ft-cl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>
- <div class=ft-ln><h4>معلومات</h4><a href="${gu('about')}">ہمارا تعارف</a><a href="${gu('diseases')}">بیماریاں اور علاج</a><a href="${gu('terms')}">شرائط و ضوابط</a><a href="${gu('cart')}">میرا کارٹ</a><a href="${BS()}tracking">📦 اپنا آرڈر ٹریک کریں</a></div>
+ <div class=ft-ln><h4>معلومات</h4><a href="${gu('about')}">ہمارا تعارف</a><a href="${gu('diseases')}">بیماریاں اور علاج</a><a href="${gu('terms')}">شرائط و ضوابط</a><a href="${BS()}return-and-refund-policy">ریٹرن اور ریفنڈ پالیسی</a><a href="${gu('cart')}">میرا کارٹ</a><a href="${BS()}tracking">📦 اپنا آرڈر ٹریک کریں</a></div>
  <div class=ft-ct><h4>رابطہ</h4><a class=wb href="${wa("I'm from arfidarushifa.pk")}" target=_blank rel=noopener>${IC.wa}<bdi dir=ltr>0311-1307530</bdi></a><div class=tm>🕘 ہفتہ تا جمعرات<br>صبح 9 تا شام 5 بجے</div></div>
  </div>
  <div class=ft-bt><div class=cr>© عارفی دارالشفاء — جملہ حقوق محفوظ ہیں</div><button type=button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ اوپر جائیں</button></div></div></footer><button type=button class=fab id=hf aria-label="اپنی صحت کے متعلق مشورہ کریں">اپنی صحت کے متعلق مشورہ کریں</button><div id=toast></div>`);
@@ -68,7 +73,7 @@ function imgPop(next){const src=typeof SITE_DISC!=="undefined"&&SITE_DISC&&SITE_
  const im=new Image();im.alt="اعلان";
  im.onerror=next;
  im.onload=()=>{try{sessionStorage.setItem("ip",src)}catch(e){}
-  document.head.insertAdjacentHTML("beforeend",`<style>#ipo{position:fixed;inset:0;z-index:400;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#ipo .ipb{position:relative;width:min(100%,520px,88vh)}#ipo img{display:block;width:100%;height:auto;border-radius:14px;-webkit-touch-callout:none}#ipo button{position:absolute;top:8px;left:8px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#000c;color:#fff;font:700 1.5rem/1 sans-serif;padding:0 0 3px;cursor:pointer}</style>`);
+  document.head.insertAdjacentHTML("beforeend",`<style>#ipo{position:fixed;inset:0;z-index:400;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#ipo .ipb{position:relative;width:min(100%,520px,88vh)}#ipo img{display:block;width:100%;height:auto;border-radius:14px;-webkit-touch-callout:none}#ipo button{display:none;position:absolute;top:8px;left:8px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#000c;color:#fff;font:700 1.5rem/1 sans-serif;padding:0 0 3px;cursor:pointer}</style>`);
   const o=document.createElement("div");o.id="ipo";o.innerHTML='<div class=ipb><button type=button aria-label="بند کریں">×</button></div>';o.firstChild.prepend(im);
   /* ایک انگلی کا ٹیپ (کہیں بھی) بند کرتا ہے؛ دو انگلیوں سے بڑا کرنے یا سرکانے پر بند نہیں ہوتا */
   let two=0;const mt=e=>{if(e.touches.length>1)two=Date.now()};
@@ -86,10 +91,13 @@ function saleWatch(){const S=(typeof DSALE!=="undefined"&&DSALE)||{},sig=()=>[sa
   else{try{sessionStorage.setItem("noip",1)}catch(e){}location.reload()}},1000)}
 /* آرڈر ٹریکنگ کا صفحہ (/tracking، /tracking.html، /tracking/Arfi-...) — یہاں کوئی پاپ اپ نہیں آتا */
 const isTrk=()=>/(^|\/)tracking(\.html)?(\/|$)/i.test(location.pathname);
-const popCode=()=>{if(siteSaleOn())return null;return DCODES.find(c=>c.popup&&c.on!==false&&!(c.exp&&new Date(c.exp+"T23:59:59")<new Date()))||null};
-function popup(c){document.body.insertAdjacentHTML("beforeend",`<div class=ov id=pp><div class=pop><button class=cl onclick="$('#pp').remove()" aria-label="بند کریں">×</button><div style="font-size:2.4rem">🎁</div><b style="font-size:1.3rem;color:#1C352D">ہر آرڈر پر ${dlab(c)} ڈسکاؤنٹ!</b><div>یہ کوڈ چیک آؤٹ پر لگائیں</div><div class=cd>${c.k}</div><button class="btn wa" id=cp>📋 کوڈ کاپی کریں</button></div></div>`);
- $("#cp").onclick=()=>{const d=()=>{$("#cp").textContent="✔ کاپی ہو گیا";setTimeout(()=>$("#pp")&&$("#pp").remove(),900)};
- navigator.clipboard?navigator.clipboard.writeText(c.k).then(d,d):d()}}
+const popCode=()=>{if(siteSaleOn())return null;return DCODES.find(c=>(c.k=="10%OFF"||c.popup)&&!c.nopop&&c.on!==false&&!(c.exp&&new Date(c.exp+"T23:59:59")<new Date()))||null};
+async function saveVip(n,ph){const p='92'+ph.slice(1);try{localStorage.setItem('arfi_vip','1')}catch(e){}
+ try{await fbPut('launch_leads/'+p,{n:n.slice(0,60),p,t:{'.sv':'timestamp'}})}catch(e){/* نمبر پہلے سے موجود ہو تو دوبارہ نہیں لکھا جاتا */}}
+function popup(c){let has=false;try{has=!!localStorage.getItem('arfi_vip')}catch(e){}
+ document.body.insertAdjacentHTML("beforeend",`<div class=ov id=pp><div class=pop style="max-height:92vh;overflow:auto"><button class=cl onclick="$('#pp').remove()" aria-label="بند کریں">×</button><div style="font-size:2rem">🎁</div><b style="font-size:1.3rem;color:#1C352D">ہر آرڈر پر ${dlab(c)} ڈسکاؤنٹ!</b><div>یہ کوڈ چیک آؤٹ پر لگائیں</div><div class=cd>${c.k}</div><button class="btn wa" id=cp>📋 کوڈ کاپی کریں</button>${has?'':'<div id=vf style="border-top:1px solid #dde3d8;margin-top:10px;padding-top:8px"><small>ہر نئی آفر کی اطلاع سب سے پہلے پانے کے لیے اپنا نام اور واٹس ایپ نمبر دیں (اختیاری)</small><input id=vn placeholder="آپ کا نام"><input id=vp type=tel placeholder="واٹس ایپ نمبر"><button class=btn id=vs>VIP لسٹ میں شامل ہوں</button></div>'}</div></div>`);
+ $("#cp").onclick=()=>{const d=()=>{$("#cp").textContent="✔ کاپی ہو گیا"};navigator.clipboard?navigator.clipboard.writeText(c.k).then(d,d):d()};
+ if(!has)$("#vs").onclick=async()=>{const n=$("#vn").value.trim(),p=fixPh($("#vp").value);if(n.length<2||!p){toast('نام اور درست موبائل نمبر لکھیں');return}$("#vs").disabled=true;await saveVip(n,p);const f=$("#vf");if(f)f.innerHTML='✅ شکریہ! آپ VIP لسٹ میں شامل ہیں'}}
 
 /* ===== سرچ (صرف پروڈکٹ کا نام) ===== */
 const nz=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g,"").replace(/[يىېۍێ]/g,"ی").replace(/[ےۓئ]/g,"ی").replace(/[آأإٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ك/g,"ک").replace(/[ةۃۀ]/g,"ہ").replace(/ھ/g,"ہ").replace(/[ذضظ]/g,"ز").replace(/[ثص]/g,"س").replace(/\s+/g," ").trim();
