@@ -47,21 +47,22 @@ fb:'<svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.5-3.4h-3.3V8.3c0-1 .4-1
 ig:'<svg class=ln viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>',
 tt:'<svg viewBox="0 0 24 24"><path d="M16.6 2h-3.2v13.2a2.700 2.700 0 1 1-2.700-2.700c.3 0 .6 0 .8.100V9.300a6 6 0 1 0 5.100 5.900V8.800a7.400 7.400 0 0 0 4.300 1.400V7a4.300 4.300 0 0 1-4.300-5z"/></svg>'};
 function lay(){
- const mi=[[BS()||"./","🏠 ہوم"],["MED","💊 ادویات"],[BS()+"tracking","📦 اپنا آرڈر ٹریک کریں","mtk"],[gu("diseases"),"📖 بیماریاں اور ان کے علاج"],[gu("about"),"ℹ️ ہمارا تعارف"],[gu("terms"),"📄 شرائط و ضوابط"]],
-  medG=()=>`<div class=mg><button type=button class=mgb id=mgb aria-expanded=false aria-controls=mgl><span>💊 ادویات</span><span class=mga>▾</span></button><div class=mgl id=mgl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>`;
- document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 <span class=ftx>${freeTxt()}</span></div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search placeholder="پروڈکٹ کا نام تلاش کریں…" autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
- const op=v=>$("#dr").classList.toggle("on",v);$("#mb").onclick=()=>op(1);$("#dx").onclick=()=>op(0);{const g=$("#mgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}$("#dr").onclick=e=>{if(e.target.id=="dr")op(0)};
+ const mi=[[BS()||"./","🏠 ہوم"],["MED","💊 ادویات"],["TOT","💡 عارفی ٹوٹکے"],[BS()+"tracking","📦 اپنا آرڈر ٹریک کریں","mtk"],[gu("diseases"),"📖 بیماریاں اور ان کے علاج"],[gu("about"),"ℹ️ ہمارا تعارف"],[gu("terms"),"📄 شرائط و ضوابط"]],
+  medG=()=>`<div class=mg><button type=button class=mgb id=mgb aria-expanded=false aria-controls=mgl><span>💊 ادویات</span><span class=mga>▾</span></button><div class=mgl id=mgl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>`,
+  totG=()=>`<div class="mg mgt"><button type=button class=mgb id=tgb aria-expanded=false aria-controls=tgl><span>💡 عارفی ٹوٹکے</span><span class=mga>▾</span></button><div class=mgl id=tgl><a href="${TU()}">📚 تمام ٹوٹکے</a></div></div>`;
+ document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 <span class=ftx>${freeTxt()}</span></div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search placeholder="پروڈکٹ کا نام تلاش کریں…" autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():m[0]=="TOT"?totG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
+ const op=v=>$("#dr").classList.toggle("on",v);$("#mb").onclick=()=>op(1);$("#dx").onclick=()=>op(0);{const g=$("#mgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}{const g=$("#tgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}$("#dr").onclick=e=>{if(e.target.id=="dr")op(0)};
  const so=(h,i,l)=>`<a href="${h}" target=_blank rel=noopener aria-label="${l}">${IC[i]}</a>`;
  document.body.insertAdjacentHTML("beforeend",`<footer><div class=ft>
  <div class=ft-tr><div><i>💵</i><span><b>کیش آن ڈیلیوری</b><small>وصول کر کے ادائیگی</small></span></div><div><i>🚚</i><span><b>فری ہوم ڈیلیوری</b><small class=fts>${anySale()?fmt(FREEMIN)+" یا زائد پر":"پورے پاکستان میں"}</small></span></div><div><i>🌿</i><span><b>100% ہربل</b><small>خالص جڑی بوٹیاں</small></span></div><div><i>✅</i><span><b>محفوظ پیکنگ</b><small>جانچ کے بعد روانگی</small></span></div></div>
  <div class=ft-mn>
  <div class=ft-br><img src=logo.webp alt="عارفی دارالشفاء"><p>خالص جڑی بوٹیوں سے تیار کردہ ادویات، پورے پاکستان میں ہوم ڈیلیوری کے ساتھ۔</p></div>
- <div class=ft-cat><h4>ادویات کی اقسام</h4><div class=ft-cl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>
- <div class=ft-ln><h4>معلومات</h4><a href="${gu('about')}">ہمارا تعارف</a><a href="${gu('diseases')}">بیماریاں اور علاج</a><a href="${gu('terms')}">شرائط و ضوابط</a><a href="${BS()}return-and-refund-policy">ریٹرن اور ریفنڈ پالیسی</a><a href="${gu('cart')}">میرا کارٹ</a><a href="${BS()}tracking">📦 اپنا آرڈر ٹریک کریں</a></div>
+ <div class=ft-cat><h4>ادویات</h4><div class=ft-cl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>
+ <div class=ft-ln><h4>معلومات</h4><a href="${gu('about')}">ہمارا تعارف</a><a href="${gu('diseases')}">بیماریاں اور علاج</a><a href="${TU()}">عارفی ٹوٹکے</a><a href="${gu('terms')}">شرائط و ضوابط</a><a href="${BS()}return-and-refund-policy">ریٹرن اور ریفنڈ پالیسی</a><a href="${gu('cart')}">میرا کارٹ</a><a href="${BS()}tracking">📦 اپنا آرڈر ٹریک کریں</a></div>
  <div class=ft-ct><h4>رابطہ</h4><a class=wb href="${wa("I'm from arfidarushifa.pk")}" target=_blank rel=noopener>${IC.wa}<bdi dir=ltr>0311-1307530</bdi></a><div class=tm>🕘 ہفتہ تا جمعرات<br>صبح 9 تا شام 5 بجے</div></div>
  </div>
  <div class=ft-bt><div class=cr>© عارفی دارالشفاء — جملہ حقوق محفوظ ہیں</div><button type=button onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ اوپر جائیں</button></div></div></footer><button type=button class=fab id=hf aria-label="اپنی صحت کے متعلق مشورہ کریں">اپنی صحت کے متعلق مشورہ کریں</button><div id=toast></div>`);
- badge();search();hfInit();saleCss();saleWatch();
+ badge();search();loadT(T=>{const m=$("#tgl");if(m)m.insertAdjacentHTML("beforeend",T.cats.map(c=>`<a href="${TU()}?c=${encodeURIComponent(c[0])}">${c[2]} ${tesc(c[1])}</a>`).join(""))});hfInit();saleCss();saleWatch();
  const codePop=()=>{try{const pc=popCode();if(pc&&!isTrk()&&!sessionStorage.getItem("pp")){sessionStorage.setItem("pp",1);setTimeout(()=>popup(pc),800)}}catch(e){}};
  /* پہلے تصویر والا پاپ اپ (اگر لگا ہو)، اس کے بند ہونے کے بعد ڈسکاؤنٹ کوڈ والا */
  if(!imgPop(codePop))codePop()}
@@ -99,7 +100,24 @@ function popup(c){let has=false;try{has=!!localStorage.getItem('arfi_vip')}catch
  $("#cp").onclick=()=>{const d=()=>{$("#cp").textContent="✔ کاپی ہو گیا"};navigator.clipboard?navigator.clipboard.writeText(c.k).then(d,d):d()};
  if(!has)$("#vs").onclick=async()=>{const n=$("#vn").value.trim(),p=fixPh($("#vp").value);if(n.length<2||!p){toast('نام اور درست موبائل نمبر لکھیں');return}$("#vs").disabled=true;await saveVip(n,p);const f=$("#vf");if(f)f.innerHTML='✅ شکریہ! آپ VIP لسٹ میں شامل ہیں'}}
 
-/* ===== سرچ (صرف پروڈکٹ کا نام) ===== */
+/* ===== عارفی ٹوٹکے: ڈیٹا اور تلاش ===== */
+const TU=()=>BS()+"totkay";
+const isTot=()=>/(^|\/)totkay(\.html)?\/?$/i.test(location.pathname);
+const tesc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let TP=null;
+/* ٹوٹکوں کا ڈیٹا (totkay.js) صرف ایک بار لوڈ ہوتا ہے؛ ناکامی پر دوبارہ کوشش ہو سکتی ہے */
+function loadT(ok,fail){if(!TP)TP=new Promise((y,n)=>{const s=document.createElement("script");s.src="totkay.js?v="+Math.floor(Date.now()/6e5);s.onload=()=>typeof TOTKAY!="undefined"?y(TOTKAY):n(new Error("totkay"));s.onerror=()=>{s.remove();TP=null;n(new Error("totkay"))};document.head.appendChild(s)});TP.then(ok,fail||(()=>{}))}
+const tnz=s=>nz(s).replace(/ڑہ/g,"ڑ").replace(/[۔،؟!:؛"'()\[\]\-_.,]+/g," ").replace(/\s+/g," ").trim();
+const tnew=(a,b)=>String(b.d||"").localeCompare(String(a.d||""))||String(b.id).localeCompare(String(a.id));
+/* عنوان، تصویر کا پوشیدہ متن، اضافی الفاظ اور کیٹیگری میں تلاش۔ عنوان والے نتائج پہلے آتے ہیں */
+function tfind(q){const T=TOTKAY,W=tnz(q).split(" ").filter(Boolean);if(!W.length)return T.items.slice().sort(tnew);
+ const r=[];for(const x of T.items){if(!x._h){const cn=(x.c||[]).map(id=>(T.cats.find(c=>c[0]==id)||[])[1]||"").join(" ");x._t=tnz(x.t);x._h=tnz([x.t,x.x,x.k,cn].join(" "));x._r=String(x.k||"").toLowerCase().split(/[^a-z]+/).filter(Boolean).map(w=>({w,k:lsk(w)}))}
+  let sc=0,ok=true;for(const w of W){if(x._t.includes(w))continue;if(x._h.includes(w)){sc+=1;continue}
+   const k=/^[a-z]+$/.test(w)?lsk(w):"";if(x._r.some(o=>o.w.startsWith(w)||(k.length>=3&&o.k.startsWith(k)))){sc+=1;continue}ok=false;break}
+  if(ok)r.push([sc,x])}
+ return r.sort((a,b)=>a[0]-b[0]||tnew(a[1],b[1])).map(a=>a[1])}
+
+/* ===== سرچ (پروڈکٹ کا نام) ===== */
 const nz=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g,"").replace(/[يىېۍێ]/g,"ی").replace(/[ےۓئ]/g,"ی").replace(/[آأإٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ك/g,"ک").replace(/[ةۃۀ]/g,"ہ").replace(/ھ/g,"ہ").replace(/[ذضظ]/g,"ز").replace(/[ثص]/g,"س").replace(/\s+/g," ").trim();
 let SI=null;
 /* انگلش / رومن اردو سرچ کے الفاظ: ہر پروڈکٹ کی id کے ساتھ صحیح اور غلط ملط لکھائی، یہ کسٹمر کو نظر نہیں آتے۔ نئی پروڈکٹ کے الفاظ یہاں "id":"الفاظ" کی شکل میں بڑھا سکتے ہیں (نہ بھی بڑھائیں تو لنک کے انگلش الفاظ سے سرچ چلتی ہے) */
@@ -179,11 +197,20 @@ function lfind(q){const T=String(q).toLowerCase().split(/[^a-z]+/).filter(Boolea
 function sfind(q){if(/[a-z]/i.test(q))return lfind(q);q=nz(q);if(!q)return[];if(!SI)SI=P.map(p=>{const n=nz(p.n);return{p,n,w:n.split(" ")}});
  const r=[];for(const x of SI){if(x.n.startsWith(q))r.push([0,x.p]);else if(x.w.some(w=>w.startsWith(q)))r.push([1,x.p]);else if(q.includes(" ")&&x.n.includes(q))r.push([2,x.p])}
  return r.sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
+/* ایک ہی سرچ بار: ٹوٹکوں کے صفحے پر ٹوٹکے تلاش ہوتے ہیں، باقی ہر جگہ ادویات اور نیچے ملتے جلتے ٹوٹکے */
 function search(){const i=$("#sq"),g=$("#sg");if(!i)return;
+ if(isTot()){i.placeholder="ٹوٹکا تلاش کریں…";i.setAttribute("aria-label","ٹوٹکا تلاش کریں");
+  i.addEventListener("input",()=>{if(window.totSearch)window.totSearch(i.value)});
+  i.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();i.blur()}});return}
+ i.placeholder="دوا یا ٹوٹکا تلاش کریں…";i.setAttribute("aria-label","دوا یا ٹوٹکا تلاش کریں");
  const sh=()=>{const v=i.value.trim();if(!v){g.classList.remove("on");return}const r=sfind(v);
-  g.innerHTML=r.length?r.map(p=>`<a class=sgi href="${pu(p)}"><span class=sgm>${p.img?`<img src=${p.img} alt="">`:""}</span><span class=sgn>${p.n}</span>${p.v[0][1]?`<b>${fmt(sp(p,p.v[0][1]))}</b>`:""}</a>`).join(""):'<div class=sgo>اس نام کی کوئی پروڈکٹ نہیں ملی</div>';g.classList.add("on")};
- i.addEventListener("input",sh);i.addEventListener("focus",sh);
- i.addEventListener("keydown",e=>{if(e.key=="Enter"){const r=sfind(i.value);if(r.length)location.href=pu(r[0]);e.preventDefault()}else if(e.key=="Escape")g.classList.remove("on")});
+  let h=r.map(p=>`<a class=sgi href="${pu(p)}"><span class=sgm>${p.img?`<img src=${p.img} alt="">`:""}</span><span class=sgn>${p.n}</span>${p.v[0][1]?`<b>${fmt(sp(p,p.v[0][1]))}</b>`:""}</a>`).join("");
+  const t=typeof TOTKAY!="undefined"&&tnz(v).length>1?tfind(v):[];
+  if(t.length)h+='<div class=sgh>💡 عارفی ٹوٹکے</div>'+t.slice(0,3).map(x=>`<a class=sgi href="${TU()}?id=${encodeURIComponent(x.id)}"><span class=sgm><img src="${tesc(x.img)}" alt=""></span><span class=sgn>${tesc(x.t)}</span></a>`).join("")+(t.length>3?`<a class=sga href="${TU()}?q=${encodeURIComponent(v)}">تمام ${t.length} ٹوٹکے دیکھیں ←</a>`:"");
+  g.innerHTML=h||'<div class=sgo>کوئی دوا یا ٹوٹکا نہیں ملا</div>';g.classList.add("on")};
+ const inp=()=>{sh();loadT(()=>{if(document.activeElement===i)sh()})};
+ i.addEventListener("input",inp);i.addEventListener("focus",inp);
+ i.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();const r=sfind(i.value);if(r.length){location.href=pu(r[0]);return}const v=i.value;loadT(()=>{if(tfind(v).length)location.href=TU()+"?q="+encodeURIComponent(v.trim())})}else if(e.key=="Escape")g.classList.remove("on")});
  document.addEventListener("click",e=>{if(!e.target.closest(".sb"))g.classList.remove("on")})}
 /* ===== فیڈبیک / سوالات ===== */
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';

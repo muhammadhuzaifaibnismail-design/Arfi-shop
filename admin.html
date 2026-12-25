@@ -11,7 +11,7 @@ async function gh(path,m="GET",body){const r=await fetch(`https://api.github.com
 async function load(){const f=await gh("products.js");sha=f.sha;const t=u8(f.content),i=t.indexOf("\nconst SITE_DISC=");L=JSON.parse((i<0?t:t.slice(0,i)).replace(/^[^=]*=/,"").replace(/;\s*$/,""));DS=i<0?null:JSON.parse(t.slice(i).replace(/^\s*const SITE_DISC=/,"").replace(/;\s*$/,""))}
 async function save(msg){const r=await gh("products.js","PUT",{message:msg,branch:cfg.br,sha,content:b8("const PRODUCTS="+JSON.stringify(L,null,1)+";\n"+(DS?"const SITE_DISC="+JSON.stringify(DS)+";\n":""))});sha=r.content.sha}
 
-const RES=["admin","cart","all-medicine","children-medicine","mens-medicine","womens-medicine","stomach-medicine","skin-medicine","sugar-bp-medicine","joints-pain-medicine","weakness-tonic-medicine","fever-seasonal-medicine","natural-products","kidney-bladder-medicine","diseases-and-treatments","introduction","terms-and-conditions","reviews"],esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const RES=["admin","cart","all-medicine","children-medicine","mens-medicine","womens-medicine","stomach-medicine","skin-medicine","sugar-bp-medicine","joints-pain-medicine","weakness-tonic-medicine","fever-seasonal-medicine","natural-products","kidney-bladder-medicine","diseases-and-treatments","introduction","terms-and-conditions","reviews","totkay"],esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let RT=[],STUB=null,H=[],hsha="",ER=-1,HE=-1,RMI=false;
 /* ---- SEO: ہر پروڈکٹ کے صفحے کے ٹیگز (canonical، Open Graph، JSON-LD) پروڈکٹ کے ڈیٹا سے خود بنتے ہیں ---- */
 let SC=null,SCt=0;
@@ -51,9 +51,9 @@ async function hadd(){const r=rnew();if(!r)return;r.p=$("#rp2").value.trim();
  H.push(r);try{await hsave("home feedback");toast("✅ محفوظ ہو گیا")}catch(e){H.pop();toast("❌ "+e.message)}hshow()}
 async function hdel(i){if(!confirm("یہ فیڈبیک حذف کریں؟"))return;const o=H.splice(i,1)[0];try{await hsave("remove home feedback");toast("🗑 حذف ہو گیا")}catch(e){H.splice(i,0,o);toast("❌ "+e.message)}hshow()}
 /* ---- بیک اپ ---- */
-async function backup(){try{toast("⏳ بیک اپ تیار ہو رہا ہے...");await load();await hload();const im={};const ns=[...new Set([...L.map(p=>p.img),DS&&DS.popimg].filter(Boolean))];let k=0;
+async function backup(){try{toast("⏳ بیک اپ تیار ہو رہا ہے...");await load();await hload();await tload();const im={};const ns=[...new Set([...L.map(p=>p.img),DS&&DS.popimg,...TD.items.map(x=>x.img)].filter(Boolean))];let k=0;
  for(const n of ns){k++;toast("⏳ تصویریں محفوظ ہو رہی ہیں "+k+"/"+ns.length);try{im[n]=await b64of(n)}catch(e){}}
- const d={app:"arfi-shop-backup",v:1,date:new Date().toISOString(),products:L,homeReviews:H,discounts:DS,images:im},bl=new Blob([JSON.stringify(d)],{type:"application/json"}),a=document.createElement("a");
+ const d={app:"arfi-shop-backup",v:1,date:new Date().toISOString(),products:L,homeReviews:H,discounts:DS,totkay:TD,images:im},bl=new Blob([JSON.stringify(d)],{type:"application/json"}),a=document.createElement("a");
  a.href=URL.createObjectURL(bl);a.download="arfi-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
  toast("✅ بیک اپ ڈاؤن لوڈ ہو گیا ("+L.length+" پروڈکٹس، "+Object.keys(im).length+" تصویریں)")}catch(e){toast("❌ "+e.message)}}
 async function restore(inp){const f=inp.files[0];inp.value="";if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast("❌ فائل درست نہیں");return}
@@ -63,6 +63,7 @@ async function restore(inp){const f=inp.files[0];inp.value="";if(!f)return;let d
   for(const n of ns){k++;toast("⏳ تصویریں بحال ہو رہی ہیں "+k+"/"+ns.length);let o;try{o=(await gh(n)).sha}catch(e){}await gh(n,"PUT",{message:"restore image "+n,branch:cfg.br,content:d.images[n],...(o?{sha:o}:{})})}
   toast("⏳ پروڈکٹس بحال ہو رہی ہیں...");await load();L=d.products;if(d.discounts!==undefined)DS=d.discounts;await save("restore backup");
   await hload();H=d.homeReviews||[];await hsave("restore home feedback");
+  if(d.totkay){await tload();TD=d.totkay;await tput("restore totkay")}
   k=0;for(const p of L){k++;toast("⏳ لنک بن رہے ہیں "+k+"/"+L.length);try{await ensureStub(p)}catch(e){}}
   toast("✅ بیک اپ بحال ہو گیا — 1 سے 2 منٹ میں سائٹ پر نظر آئے گا");list()}catch(e){toast("❌ "+e.message)}}
 function login(){$("#a").innerHTML=`<div class=box><h2 style=margin:0>لاگ اِن</h2><label>GitHub ریپوزٹری (مثلاً username/arfi-site)</label><input id=rp dir=ltr value="${cfg.repo||""}"><label>برانچ</label><input id=br dir=ltr value="${cfg.br||"main"}"><label>GitHub ٹوکن</label><input id=tk type=password dir=ltr value="${cfg.tk||""}"><button class="btn wa" onclick=go()>داخل ہوں</button><div class=info>ٹوکن صرف آپ کے اس فون کے براؤزر میں محفوظ رہتا ہے۔</div></div>`}
@@ -88,7 +89,7 @@ async function sv(){const n=$("#n").value.trim();if(!n){toast("نام لکھیں
   if(oldImg&&oldImg!==p.img&&!L.some(x=>x.img===oldImg)){try{const d=await gh(oldImg);await gh(oldImg,"DELETE",{message:"remove old image "+oldImg,branch:cfg.br,sha:d.sha})}catch(e){}}toast("✅ محفوظ ہو گیا — 1 سے 2 منٹ میں سائٹ پر نظر آئے گا");list()}catch(e){toast("❌ "+e.message)}}
 async function del(){if(!confirm("یہ پروڈکٹ مستقل حذف ہو جائے گی۔ ٹھیک ہے؟"))return;try{const n=L[cur].n;L.splice(cur,1);await save("delete "+n);toast("🗑 حذف ہو گئی");list()}catch(e){toast("❌ "+e.message)}}
 /* ================= ٹیبز اور نئے شعبے ================= */
-const TABS=[["p","🛍 پروڈکٹس"],["r","⭐ ریویوز"],["o","📦 آرڈرز"],["c","🩺 مشورے"],["l","📋 VIP لسٹ"],["d","🏷 ڈسکاؤنٹ"],["i","🖼 پاپ اپ"],["b","💾 بیک اپ"]];
+const TABS=[["p","🛍 پروڈکٹس"],["r","⭐ ریویوز"],["o","📦 آرڈرز"],["c","🩺 مشورے"],["l","📋 VIP لسٹ"],["d","🏷 ڈسکاؤنٹ"],["i","🖼 پاپ اپ"],["t","💡 ٹوٹکے"],["b","💾 بیک اپ"]];
 let CT_="p",BD={r:0,o:0,c:0,l:0},FBC=null,FT=null,FE=0,FR="",RSUB="n",PRV=[],INB={},DS=null,UC={},CE=-1,RL=[];
 try{FR=localStorage.getItem("adm_fb")||""}catch(e){}
 const LOADING='<div class=box><div class=info>⏳ لوڈ ہو رہا ہے...</div></div>';
@@ -96,7 +97,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const fdt=s=>{try{return new Date(s).toLocaleString("en-GB",{hour12:true})}catch(e){return s||""}};
 function tbar(){const e=$("#tbs");if(e)e.innerHTML=TABS.map(x=>`<button class="tb ${x[0]==CT_?"on":""}" onclick="tab('${x[0]}')">${x[1]}${BD[x[0]]?`<i>${BD[x[0]]}</i>`:""}</button>`).join("")}
 function ensure(t){CT_=t;if(!$("#tc"))$("#a").innerHTML="<div id=tbs class=tabs></div><div id=tc></div>";tbar()}
-function tab(t){({p:()=>list(),r:()=>revTab(),o:()=>inbox("orders"),c:()=>inbox("consults"),l:()=>leadTab(),d:()=>discTab(),i:()=>popTab(),b:()=>bkTab()})[t]()}
+function tab(t){({p:()=>list(),r:()=>revTab(),o:()=>inbox("orders"),c:()=>inbox("consults"),l:()=>leadTab(),d:()=>discTab(),i:()=>popTab(),t:()=>totTab(),b:()=>bkTab()})[t]()}
 
 /* ---- Firebase ---- */
 async function fbCfg(){if(FBC)return FBC;try{const t=await(await fetch("data.js?t="+Date.now())).text(),m=t.match(/const FB=(\{[^}]*\})/);FBC=m?new Function("return "+m[1])():{}}catch(e){FBC={}}return FBC}
@@ -263,6 +264,53 @@ function leadCsv(){const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
 
 /* ---- بیک اپ ٹیب ---- */
 function bkTab(){ensure("b");$("#tc").innerHTML=`<div class=box><h3 style=margin-top:0>💾 بیک اپ</h3><div class=info>تمام پروڈکٹس، فیڈبیک، ڈسکاؤنٹ سیٹنگز اور تصویریں ایک فائل میں محفوظ ہوتی ہیں۔</div><div class=row style=margin-top:8px><button class="btn lt" onclick=backup()>⬇️ بیک اپ ڈاؤن لوڈ</button><button class="btn lt" onclick="$('#rf').click()">⬆️ بیک اپ بحال کریں</button></div><input id=rf type=file accept=".json,application/json" style=display:none onchange="restore(this)"><button class="btn lt" style=margin-top:12px onclick="localStorage.removeItem('adm');localStorage.removeItem('adm_fb');cfg={};login()">لاگ آؤٹ</button></div><div class=box><h3 style=margin-top:0>🔗 SEO اور سائٹ کا پتہ</h3><div class=info>canonical، Open Graph اور JSON-LD ٹیگز data.js کی SITE_URL سے بنتے ہیں۔ نئی یا ایڈٹ کی ہوئی پروڈکٹ کے ٹیگز خود بن جاتے ہیں۔ ڈومین بدلنے کے بعد (data.js میں SITE_URL بدل کر) یہ بٹن دبائیں۔</div><button class="btn lt" style=margin-top:8px onclick=regenSeo()>🔄 SEO ٹیگز دوبارہ بنائیں</button></div>`}
+
+/* ================= عارفی ٹوٹکے ================= */
+let TD=null,tsha="",TE=null;
+async function tload(){let f;try{f=await gh("totkay.js")}catch(e){if(!String(e.message).includes("نہیں ملی"))throw e;throw new Error("totkay.js ریپوزٹری میں نہیں، پہلے وہ فائل اپلوڈ کریں")}
+ tsha=f.sha;let c=f.content;
+ /* 1MB سے بڑی فائل کا متن الگ لنک سے آتا ہے */
+ if(!c){const r=await fetch(f.git_url,{headers:{Authorization:"Bearer "+cfg.tk,Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error("خرابی "+r.status);c=(await r.json()).content}
+ const t=u8(c),i=t.indexOf("var TOTKAY=");TD=JSON.parse(t.slice(i+11).trim().replace(/;$/,""))}
+async function tput(msg){const h="/* عارفی ٹوٹکے — یہ فائل ایڈمن پینل ← ٹوٹکے ٹیب خود لکھتا ہے۔ سائٹ دوبارہ اپلوڈ کرتے وقت اس فائل کو پرانی فائل سے نہ بدلیں۔ */\n";
+ const r=await gh("totkay.js","PUT",{message:msg,branch:cfg.br,sha:tsha,content:b8(h+"var TOTKAY="+JSON.stringify(TD,null,1)+";\n")});tsha=r.content.sha}
+const tsort=()=>TD.items.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id)));
+async function totTab(){ensure("t");$("#tc").innerHTML=LOADING;try{await tload()}catch(e){$("#tc").innerHTML=`<div class=box><div class=info>❌ ${esc(e.message)}</div></div>`;return}if(CT_=="t")tlist()}
+function tlist(){TE=null;ensure("t");$("#tc").innerHTML=`<div class=box><button class="btn wa" onclick="tedit('')">➕ نیا ٹوٹکا</button><button class="btn lt" style=margin-top:8px onclick=tcats()>🗂 کیٹیگریز</button><input id=tq placeholder="ٹوٹکا تلاش کریں" style=margin-top:10px oninput=tfilter() autocomplete=off><div class=info>کل ٹوٹکے: ${TD.items.length}</div><div id=tl>${tsort().map(x=>`<div class=it data-n="${esc((x.t+" "+(x.x||"")+" "+(x.k||"")).toLowerCase())}" data-id="${esc(x.id)}" onclick="tedit(this.dataset.id)"><img src="${esc(x.img)}" alt=""><div>${esc(x.t)}<small>${esc(x.d)}</small></div>›</div>`).join("")}</div></div>`}
+function tfilter(){const q=$("#tq").value.trim().toLowerCase();document.querySelectorAll("#tl .it").forEach(e=>e.style.display=!q||e.dataset.n.includes(q)?"":"none")}
+function tedit(id){const x=id?TD.items.find(i=>i.id==id):{id:"",t:"",c:[],x:"",k:"",d:ymd(new Date()),img:""};if(!x)return;TE=x;
+ $("#tc").innerHTML=`<div class=box><h3 style=margin-top:0>${id?"ٹوٹکا ایڈٹ کریں":"نیا ٹوٹکا"}</h3>
+ <label>تصویر (مربع 1:1 بہتر ہے)</label><input id=ti type=file accept="image/*" onchange=tprev(this)><div id=tip>${x.img?`<img src="${esc(x.img)}" alt="" style="width:140px;border-radius:10px">`:""}</div>
+ <label>عنوان (ویب سائٹ پر نظر آئے گا)</label><input id=tt maxlength=120 value="${esc(x.t)}">
+ <label>کیٹیگری (ایک یا زیادہ)</label>${TD.cats.map(c=>`<span class=ck><input type=checkbox class=tcc value="${esc(c[0])}" ${x.c.includes(c[0])?"checked":""}>${c[2]} ${esc(c[1])}</span>`).join("")}
+ <label>تصویر پر لکھا ہوا مکمل ٹوٹکا (صرف تلاش کے لیے)</label><textarea id=tx dir=rtl>${esc(x.x||"")}</textarea><div class=info>یہ متن ویب سائٹ کے صفحے پر دکھایا نہیں جاتا، صرف سرچ میں استعمال ہوتا ہے۔</div>
+ <label>اضافی تلاش کے الفاظ (اختیاری)</label><input id=tk2 value="${esc(x.k||"")}"><div class=info>رومن اردو بھی لکھیں، مثلاً: qabz kabz pait</div>
+ <label>تاریخ</label><input id=td type=date dir=ltr value="${esc(x.d)}">
+ <button class="btn wa" id=tsb onclick=tsave() style=margin-top:10px>✔ محفوظ کریں</button>${id?'<button class="btn red" style=margin-top:8px onclick=tdel()>🗑 حذف کریں</button>':""}<button class="btn lt" style=margin-top:8px onclick=tlist()>← واپس</button></div>`;window.scrollTo(0,0)}
+function tprev(inp){const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{$("#tip").innerHTML=`<img src="${u}" alt="" style="width:140px;border-radius:10px">`+(Math.abs(im.width/im.height-1)>.02?'<div class=info>⚠️ تصویر مربع نہیں۔ محفوظ کرتے وقت کناروں پر جگہ بھر دی جائے گی، تصویر کٹے گی نہیں۔</div>':"")};im.src=u}
+/* تصویر کو مربع اور ہلکا کرنا (زیادہ سے زیادہ 1080×1080) */
+async function tpic(f){const b=await createImageBitmap(f),side=Math.max(b.width,b.height),n=Math.min(1080,side),k=n/side,c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d");g.fillStyle="#FFF8E7";g.fillRect(0,0,n,n);g.drawImage(b,(n-b.width*k)/2,(n-b.height*k)/2,b.width*k,b.height*k);return c.toDataURL("image/jpeg",.86).split(",")[1]}
+async function tfileDel(n){try{const o=await gh(n);await gh(n,"DELETE",{message:"remove "+n,branch:cfg.br,sha:o.sha})}catch(e){}}
+function tbusy(v){const b=$("#tsb");if(b)b.disabled=v}
+async function tsave(){const t=$("#tt").value.trim(),c=[...document.querySelectorAll(".tcc:checked")].map(e=>e.value),x=$("#tx").value.trim(),k=$("#tk2").value.trim(),d=$("#td").value||ymd(new Date()),f=$("#ti").files[0],old=TE;
+ if(!old.id&&!f){toast("تصویر منتخب کریں");return}if(!t){toast("عنوان لکھیں");return}if(!c.length){toast("کم از کم ایک کیٹیگری چنیں");return}if(!x){toast("تلاش کے لیے تصویر والا مکمل ٹوٹکا لکھیں");return}
+ tbusy(true);toast("⏳ محفوظ ہو رہا ہے...");const id=old.id||"t"+Date.now().toString(36);let nm="";
+ try{if(f){const data=await tpic(f);nm="totka-"+id+"-"+Date.now().toString(36)+".jpg";await gh(nm,"PUT",{message:"totka image "+nm,branch:cfg.br,content:data})}
+  await tload();const i=TD.items.findIndex(v=>v.id==id),prev=i<0?null:TD.items[i],item={id,t,c,img:nm||(prev||old).img,x,k,d};
+  i<0?TD.items.push(item):TD.items[i]=item;await tput((i<0?"add totka ":"edit totka ")+id);
+  if(nm&&prev&&prev.img&&prev.img!=nm)await tfileDel(prev.img);
+  toast("✅ محفوظ ہو گیا — 2 سے 10 منٹ میں سائٹ پر نظر آئے گا");tlist()}
+ catch(e){if(nm)await tfileDel(nm);tbusy(false);toast("❌ "+e.message)}}
+async function tdel(){if(!confirm("یہ ٹوٹکا مستقل حذف ہو جائے گا۔ ٹھیک ہے؟"))return;const id=TE.id;
+ try{await tload();const i=TD.items.findIndex(v=>v.id==id);if(i>=0){const o=TD.items.splice(i,1)[0];await tput("delete totka "+id);await tfileDel(o.img)}toast("🗑 حذف ہو گیا");tlist()}catch(e){toast("❌ "+e.message)}}
+/* ---- ٹوٹکوں کی کیٹیگریز ---- */
+function tcats(){$("#tc").innerHTML=`<div class=box><h3 style=margin-top:0>ٹوٹکوں کی کیٹیگریز</h3><label>نئی کیٹیگری کا نام</label><input id=cn maxlength=40><label>ایموجی (اختیاری)</label><input id=ce maxlength=4><button class="btn wa" onclick=tcadd()>➕ کیٹیگری شامل کریں</button><div style=margin-top:12px>${TD.cats.map(c=>{const n=TD.items.filter(x=>x.c.includes(c[0])).length;return`<div class=rvi data-id="${esc(c[0])}"><div>${c[2]} ${esc(c[1])} <small>(${n})</small></div><button style="color:#0a6" onclick="tcren(this.parentNode.dataset.id)">✏️</button><button onclick="tcdel(this.parentNode.dataset.id)">🗑</button></div>`}).join("")}</div><button class="btn lt" style=margin-top:10px onclick=tlist()>← واپس</button></div>`}
+async function tcsave(change,msg){try{toast("⏳ محفوظ ہو رہا ہے...");await tload();if(change()===false)return;await tput(msg);toast("✅ محفوظ ہو گیا")}catch(e){toast("❌ "+e.message);try{await tload()}catch(x){}}tcats()}
+function tcadd(){const n=$("#cn").value.trim(),m=$("#ce").value.trim().replace(/[<>&"']/g,"")||"🌿";if(!n){toast("نام لکھیں");return}
+ tcsave(()=>{if(TD.cats.some(c=>c[1]==n)){toast("یہ کیٹیگری پہلے سے موجود ہے");return false}TD.cats.push(["c"+Date.now().toString(36),n,m])},"add totka category")}
+function tcren(id){const c=TD.cats.find(c=>c[0]==id),n=(prompt("نیا نام",c[1])||"").trim();if(!n||n==c[1])return;tcsave(()=>{const k=TD.cats.find(c=>c[0]==id);if(!k)return false;k[1]=n},"rename totka category")}
+function tcdel(id){if(TD.items.some(x=>x.c.includes(id))){toast("اس کیٹیگری میں ٹوٹکے موجود ہیں، پہلے ان کی کیٹیگری بدلیں");return}if(!confirm("یہ کیٹیگری حذف کریں؟"))return;
+ tcsave(()=>{if(TD.items.some(x=>x.c.includes(id))){toast("اس میں ٹوٹکے موجود ہیں");return false}TD.cats=TD.cats.filter(c=>c[0]!=id)},"delete totka category")}
 
 cfg.tk&&cfg.repo?enter():login();
 </script></body></html>

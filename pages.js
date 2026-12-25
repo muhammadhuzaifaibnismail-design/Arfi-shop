@@ -5,6 +5,48 @@ function ret(){document.title='ریٹرن اور ریفنڈ پالیسی | عا�
  +sec('🔍 پارسل وصول کرتے وقت',['پھٹا ہوا یا کھلا ہوا پارسل وصول نہ کریں۔ ایسا پارسل وصول کرنے کی صورت میں عارفی دارالشفاء ذمہ دار نہیں ہو گا۔','پارسل کھولتے وقت ویڈیو لازمی بنائیں۔ کسی چیز کے کم یا غائب ہونے کا کلیم ویڈیو کے بغیر قبول نہیں ہو گا۔'])
  +sec('💰 ریفنڈ',['مکمل ایڈوانس پیمنٹ والے آرڈر کی رقم، پارسل ہمیں واپس موصول ہونے کے بعد 7 کاروباری دنوں میں ریفنڈ کی جائے گی۔','کیش آن ڈیلیوری والے آرڈر کی رقم، پارسل ہمیں واپس موصول ہونے کے بعد 21 کاروباری دنوں میں ریفنڈ کی جائے گی۔','پارسل کورئیر میں بک ہونے کے بعد آرڈر کینسل کرنے کی صورت میں ڈیلیوری چارجز ادا کرنا ہوں گے۔'])
  +'<div class=box>رابطہ: ہفتہ تا جمعرات، صبح 9 سے شام 5 بجے، کال یا واٹس ایپ <bdi dir=ltr>0311-1307530</bdi></div>'}
+/* ===== عارفی ٹوٹکے ===== */
+const tdate=d=>{const m=['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'],a=String(d||'').split('-');return a.length==3?+a[2]+' '+m[a[1]-1]+' '+a[0]:''};
+const tcat=id=>TOTKAY.cats.find(c=>c[0]==id);
+const tlink=x=>(SU()||location.origin+BS().replace(/\/$/,''))+'/totkay?id='+encodeURIComponent(x.id);
+function tcard(x,eager){const tags=(x.c||[]).map(tcat).filter(Boolean).map(c=>`<a href="${TU()}?c=${encodeURIComponent(c[0])}">${c[2]} ${tesc(c[1])}</a>`).join('');
+ return`<article class=tc data-id="${tesc(x.id)}"><button type=button class=tim onclick="tzoom(this)" aria-label="تصویر بڑی کریں"><img src="${tesc(x.img)}" alt="${tesc(x.t)}" ${eager?'':'loading=lazy'}></button><div class=tbd><h3>${tesc(x.t)}</h3><div class=ttg>${tags}<small>${tdate(x.d)}</small></div><div class=tac><button type=button class="btn wa" onclick="tshare(this)">${IC.wa} شیئر کریں</button><a class="btn lt" href="${tesc(x.img)}" download="arfi-totka-${tesc(x.id)}.jpg">⬇️ ڈاؤن لوڈ</a></div></div></article>`}
+/* تصویر سمیت شیئر؛ فون اجازت نہ دے تو لنک واٹس ایپ پر */
+async function tshare(b){const x=TOTKAY.items.find(i=>i.id==b.closest('.tc').dataset.id);if(!x)return;const u=tlink(x),txt='*'+x.t+'*\nعارفی دارالشفاء\n'+u,fallback=()=>{location.href='https://wa.me/?text='+encodeURIComponent(txt)};
+ try{const bl=await(await fetch(x.img)).blob(),f=new File([bl],'arfi-totka.jpg',{type:bl.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}fallback()}
+ catch(e){if(e&&e.name=='AbortError')return;fallback()}}
+let tzOpen=false;
+function tzoom(b){const im=b.querySelector('img');document.body.insertAdjacentHTML('beforeend','<div class=tz id=tz role=dialog aria-modal=true><button type=button aria-label="بند کریں">×</button><img></div>');const z=$('#tz'),i=z.querySelector('img');i.src=im.src;i.alt=im.alt;document.body.style.overflow='hidden';try{history.pushState({tz:1},'');tzOpen=true}catch(e){}
+ z.onclick=e=>{if(e.target!==i){if(tzOpen)history.back();else tzClose()}};z.querySelector('button').focus()}
+function tzClose(){tzOpen=false;const z=$('#tz');if(z){z.remove();document.body.style.overflow=''}}
+addEventListener('popstate',tzClose);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#tz')){if(tzOpen)history.back();else tzClose()}});
+
+function homeTot(){loadT(T=>{const e=$('#htot'),x=T.items.slice().sort(tnew)[0];if(!e||!x)return;
+ e.innerHTML=secHead('تازہ ٹوٹکا','صحت مند زندگی کے لیے عارفی دارالشفاء کا مفید مشورہ')+'<div class=tlist>'+tcard(x)+'</div><p class=tmore><a class="btn lt" href="'+TU()+'">تمام ٹوٹکے دیکھیں</a></p>'})}
+
+function tot(){document.title='عارفی ٹوٹکے | عارفی دارالشفاء';const M=$('#m');M.innerHTML='<div class=box style=text-align:center>⏳ ٹوٹکے لوڈ ہو رہے ہیں…</div>';
+ loadT(T=>{const Q=new URLSearchParams(location.search),STEP=10;let c=Q.get('c')||'',q=Q.get('q')||'',one=T.items.find(x=>x.id==Q.get('id')),shown=STEP;
+  if(!tcat(c))c='';const i=$('#sq');if(i&&q)i.value=q;
+  M.innerHTML='<div class="sh ch"><h2>عارفی ٹوٹکے</h2><div class=sd><i></i></div></div><div class=tchips id=tch></div><div id=thd class=thd aria-live=polite></div><div class=tlist id=tls></div><p class=tmore id=tmr></p><div class="info tnote">یہ ٹوٹکے عمومی معلومات کے لیے ہیں، طبی مشورے کا متبادل نہیں۔ کسی بھی بیماری، حمل یا چھوٹے بچے کے معاملے میں استعمال سے پہلے اپنے معالج سے مشورہ کریں۔</div>';
+  const draw=()=>{const used=T.cats.filter(k=>k[0]==c||T.items.some(x=>(x.c||[]).includes(k[0])));
+   $('#tch').innerHTML=[['','تمام','📚'],...used].map(k=>`<button type=button class="tchip${!one&&c==k[0]?' on':''}" data-c="${tesc(k[0])}" aria-pressed=${!one&&c==k[0]}>${k[2]} ${tesc(k[1])}</button>`).join('');
+   let L,head='',more='';
+   if(one){document.title=one.t+' | عارفی ٹوٹکے';L=[one];const rel=T.items.filter(x=>x.id!=one.id&&(x.c||[]).some(k=>(one.c||[]).includes(k))).sort(tnew).slice(0,3);
+    $('#thd').innerHTML='';$('#tls').innerHTML=tcard(one,1)+(rel.length?secHead('مزید ٹوٹکے')+rel.map(x=>tcard(x)).join(''):'');$('#tmr').innerHTML='<a class="btn lt" href="'+TU()+'">تمام ٹوٹکے دیکھیں</a>';return}
+   L=tfind(q);if(c)L=L.filter(x=>(x.c||[]).includes(c));
+   const nm=c?tcat(c)[1]:'';
+   if(q)head='“'+tesc(q)+'” کے '+L.length+' نتائج'+(nm?' — '+tesc(nm):'');else if(L.length)head=(nm?tesc(nm)+' — ':'')+L.length+' ٹوٹکے';
+   const P2=q?sfind(q).slice(0,3):[];if(P2.length)head+='<div class=tprod>🛒 متعلقہ ادویات: '+P2.map(p=>`<a href="${pu(p)}">${p.n}</a>`).join('')+'</div>';
+   $('#thd').innerHTML=head;
+   $('#tls').innerHTML=L.length?L.slice(0,shown).map((x,n)=>tcard(x,n<2)).join(''):'<div class=box style=text-align:center>'+(q?'اس لفظ سے کوئی ٹوٹکا نہیں ملا۔ کوئی اور لفظ لکھ کر دیکھیں۔':c?'اس کیٹیگری میں ٹوٹکے جلد شامل کیے جائیں گے۔':'ٹوٹکے جلد شامل کیے جائیں گے۔')+'</div>';
+   $('#tmr').innerHTML=L.length>shown?'<button type=button class="btn lt" id=tmb>مزید دکھائیں</button>':'';const b=$('#tmb');if(b)b.onclick=()=>{shown+=STEP;draw()}};
+  const url=()=>{const s=new URLSearchParams();if(c)s.set('c',c);if(q)s.set('q',q);try{history.replaceState(history.state,'',TU()+(String(s)?'?'+s:''))}catch(e){}seoC(SU()+'/totkay')};
+  $('#tch').onclick=e=>{const b=e.target.closest('.tchip');if(!b)return;c=b.dataset.c;one=null;shown=STEP;document.title='عارفی ٹوٹکے | عارفی دارالشفاء';url();draw()};
+  window.totSearch=v=>{q=v.trim();one=null;shown=STEP;url();draw()};
+  if(i&&i.value.trim()!=q){q=i.value.trim();one=null}
+  draw()},()=>{M.innerHTML='<div class=box style=text-align:center>ٹوٹکے لوڈ نہیں ہو سکے۔ انٹرنیٹ چیک کر کے صفحہ دوبارہ کھولیں۔</div>'})}
+
 /* تمام صفحات کا کوڈ یہاں ہے۔ ہر .html فائل اور ہر فولڈر کی index.html ایک ہی خالی ڈھانچہ ہے، صفحہ لنک دیکھ کر خود بنتا ہے */
 lay();
 /* ---- SEO / شیئر کے مددگار (SITE_URL صرف data.js میں ہے) ---- */
@@ -12,7 +54,7 @@ const SU=()=>String(typeof SITE_URL!=="undefined"?SITE_URL:"").replace(/\/+$/,""
 function seoC(u){try{let l=document.querySelector('link[rel=canonical]');if(!l){l=document.createElement('link');l.rel='canonical';document.head.appendChild(l)}l.href=u}catch(e){}}
 function seoRoute(R){const k=R[0],s=SU();if(!s)return;let u;
  if(k=='home')u=s+'/';else if(k=='cat'){const c=CATS.find(x=>x[0]==R[1])||CATS[0];u=s+'/'+c[3]}
- else if(k=='dis')u=s+'/'+PG.diseases;else if(k=='about'||k=='terms'||k=='cart')u=s+'/'+PG[k];else if(k=='rev')u=s+'/reviews';else return;
+ else if(k=='dis')u=s+'/'+PG.diseases;else if(k=='about'||k=='terms'||k=='cart')u=s+'/'+PG[k];else if(k=='rev')u=s+'/reviews';else if(k=='tot'){const i=new URLSearchParams(location.search).get('id');u=s+'/totkay'+(i?'?id='+encodeURIComponent(i):'')}else return;
  seoC(u)}
 function shareUrl(p){return(SU()?SU()+'/':location.origin+BS())+(p.s||p.id)+'/'}
 function shareSec(p){const u=shareUrl(p);return`<div class="box shr"><h3>شیئر کریں</h3><div class=row2><a class="btn fb" target=_blank rel=noopener href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}">${IC.fb}فیس بک</a><a class="btn wa" target=_blank rel=noopener href="https://wa.me/?text=${encodeURIComponent(p.n+'\n'+u)}">${IC.wa}واٹس ایپ</a></div></div>`}
@@ -30,22 +72,25 @@ function route(){
  const F={'':['home'],'product.html':['prod',Q.get('id')],'category.html':['cat',Q.get('c')||'all'],'diseases.html':['dis'],'about.html':['about'],'terms.html':['terms'],'return-and-refund-policy.html':['ret'],'cart.html':['cart'],'reviews.html':['rev'],'reviews':['rev']};
  if(F[rel])return F[rel];
  rel=rel.replace(/\.html$/,'');
+ if(rel=='totkay')return['tot'];
  const c=CATS.find(x=>x[3]==rel);if(c)return['cat',c[0]];
  for(const k of ['diseases','about','terms','cart','ret'])if(PG[k]==rel)return[{diseases:'dis'}[k]||k];
  const p=P.find(x=>(x.s||x.id)==rel)||P.find(x=>x.id==rel);
  return p?['prod',p.id]:['nf'];}
 const R=route();
 try{seoRoute(R)}catch(e){}
-({home,cat,dis,about,terms,cart,prod,nf,rev,trk,dpg,ret})[R[0]](R[1]);
+({home,cat,dis,about,terms,cart,prod,nf,rev,trk,dpg,ret,tot})[R[0]](R[1]);
 
 function home(){
  let t=P.map((p,i)=>[p,(p.r||[]).length,i]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6).map(x=>x[0]);
  if(!t.length)t=['akseer-arfi','honey','shah-akbari'].map(gp).filter(Boolean);
  $('#m').innerHTML=`<div class=sl>${[1,2,3,4,5].map(i=>'<img src=s'+i+'.webp alt="" '+(i==1?'class=on':'')+'>').join('')}</div>
 ${secHead('ہماری ادویات')}<div class=grid>${CATS.map(c=>`<a class=cat href="${cu(c)}"><i>${c[2]}</i>${c[1]}</a>`).join('')}</div>
-<div class=dw><a class=dis href="${gu('diseases')}">بیماریاں اور ان کے علاج</a></div>
+<div class=dw><a class=dis href="${gu('diseases')}">بیماریاں اور ان کے علاج</a><a class="dis dtot" href="${TU()}">💡 عارفی ٹوٹکے</a></div>
 ${secHead('ٹاپ ریٹڈ پروڈکٹس','وہ ادویات جنہیں ہمارے کسٹمرز نے سب سے زیادہ پسند کیا')}<div class=grid>${t.map(p=>card(p,1)).join('')}</div>
+<div id=htot></div>
 ${hrv()}`;
+ homeTot();
  let k=0;const s=$$('.sl img');setInterval(()=>{s[k].classList.remove('on');k=(k+1)%s.length;s[k].classList.add('on')},2500)}
 
 function hrv(){const A=ARV();if(!A.length)return'';const sh=HRV.length?HRV.slice(0,3).map(r=>[r,r.p]):A.slice(0,3);
