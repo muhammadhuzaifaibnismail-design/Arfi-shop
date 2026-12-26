@@ -1079,7 +1079,7 @@ const PRODUCTS=[
    ],
    [
     "تین پیک",
-    2100
+    2300
    ]
   ],
   "s": "arfi-beauty-cream",
