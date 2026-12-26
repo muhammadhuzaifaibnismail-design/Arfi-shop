@@ -23,12 +23,13 @@ addEventListener('popstate',tzClose);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#tz')){if(tzOpen)history.back();else tzClose()}});
 
 function homeTot(){loadT(T=>{const e=$('#htot'),x=T.items.slice().sort(tnew)[0];if(!e||!x)return;
- e.innerHTML=secHead('تازہ ٹوٹکا','صحت مند زندگی کے لیے عارفی دارالشفاء کا مفید مشورہ')+'<div class=tlist>'+tcard(x)+'</div><p class=tmore><a class="btn lt" href="'+TU()+'">تمام ٹوٹکے دیکھیں</a></p>'})}
+ e.innerHTML=secHead('آج کا ٹوٹکا')+'<div class=tlist>'+tcard(x)+'</div><p class=tmore><a class="btn lt" href="'+TU()+'">تمام ٹوٹکے دیکھیں</a></p>'})}
 
 function tot(){document.title='عارفی ٹوٹکے | عارفی دارالشفاء';const M=$('#m');M.innerHTML='<div class=box style=text-align:center>⏳ ٹوٹکے لوڈ ہو رہے ہیں…</div>';
  loadT(T=>{const Q=new URLSearchParams(location.search),STEP=10;let c=Q.get('c')||'',q=Q.get('q')||'',one=T.items.find(x=>x.id==Q.get('id')),shown=STEP;
   if(!tcat(c))c='';const i=$('#sq');if(i&&q)i.value=q;
-  M.innerHTML='<div class="sh ch"><h2>عارفی ٹوٹکے</h2><div class=sd><i></i></div></div><div class=tchips id=tch></div><div id=thd class=thd aria-live=polite></div><div class=tlist id=tls></div><p class=tmore id=tmr></p><div class="info tnote">یہ ٹوٹکے عمومی معلومات کے لیے ہیں، طبی مشورے کا متبادل نہیں۔ کسی بھی بیماری، حمل یا چھوٹے بچے کے معاملے میں استعمال سے پہلے اپنے معالج سے مشورہ کریں۔</div>';
+  M.innerHTML='<div class="sh ch"><h2>عارفی ٹوٹکے</h2><div class=sd><i></i></div></div><div class=tchips id=tch></div><div id=thd class=thd aria-live=polite></div><div class=tlist id=tls></div><p class=tmore id=tmr></p><div class="info tnote">یہ ٹوٹکے عمومی معلومات کے لیے ہیں، طبی مشورے کا متبادل نہیں۔ کسی بھی بیماری، حمل یا چھوٹے بچے کے معاملے میں استعمال سے پہلے عارفی دارالشفاء کے طبی ماہرین سے مشورہ کریں۔<button type=button class="btn wa" id=tcons style="margin-top:8px">🩺 اپنی صحت کے متعلق مشورہ کریں</button></div>';
+  $('#tcons').onclick=hfOpen;
   const draw=()=>{const used=T.cats.filter(k=>k[0]==c||T.items.some(x=>(x.c||[]).includes(k[0])));
    $('#tch').innerHTML=[['','تمام','📚'],...used].map(k=>`<button type=button class="tchip${!one&&c==k[0]?' on':''}" data-c="${tesc(k[0])}" aria-pressed=${!one&&c==k[0]}>${k[2]} ${tesc(k[1])}</button>`).join('');
    let L,head='',more='';
@@ -58,7 +59,7 @@ function seoRoute(R){const k=R[0],s=SU();if(!s)return;let u;
  seoC(u)}
 function shareUrl(p){return(SU()?SU()+'/':location.origin+BS())+(p.s||p.id)+'/'}
 function shareSec(p){const u=shareUrl(p);return`<div class="box shr"><h3>شیئر کریں</h3><div class=row2><a class="btn fb" target=_blank rel=noopener href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}">${IC.fb}فیس بک</a><a class="btn wa" target=_blank rel=noopener href="https://wa.me/?text=${encodeURIComponent(p.n+'\n'+u)}">${IC.wa}واٹس ایپ</a></div></div>`}
-let PP=null,vi=0,q=1,code=null,pay='cod';
+let PP=null,vi=0,q=1,code=null,pay='cod',REL=[];
 const HRV=typeof HOME_RV!=='undefined'?HOME_RV:[];
 /* تمام فیڈبیک: ہوم پیج والے + ہر پروڈکٹ والے (پروڈکٹ کا نام ساتھ) — خود بخود جمع ہوتے ہیں */
 const ARV=()=>[...HRV.map(r=>[r,r.p]),...P.flatMap(p=>(p.r||[]).map(r=>[r,p.n]))];
@@ -87,9 +88,10 @@ function home(){
  $('#m').innerHTML=`<div class=sl>${[1,2,3,4,5].map(i=>'<img src=s'+i+'.webp alt="" '+(i==1?'class=on':'')+'>').join('')}</div>
 ${secHead('ہماری ادویات')}<div class=grid>${CATS.map(c=>`<a class=cat href="${cu(c)}"><i>${c[2]}</i>${c[1]}</a>`).join('')}</div>
 <div class=dw><a class=dis href="${gu('diseases')}">بیماریاں اور ان کے علاج</a><a class="dis dtot" href="${TU()}">💡 عارفی ٹوٹکے</a></div>
-${secHead('ٹاپ ریٹڈ پروڈکٹس','وہ ادویات جنہیں ہمارے کسٹمرز نے سب سے زیادہ پسند کیا')}<div class=grid>${t.map(p=>card(p,1)).join('')}</div>
+${secHead('ٹاپ ریٹڈ پروڈکٹس','وہ ادویات جنہیں ہمارے کسٹمرز نے سب سے زیادہ پسند کیا')}<div id=flt></div><div class=grid id=fg>${t.map(p=>card(p,1)).join('')}</div>
 <div id=htot></div>
 ${hrv()}`;
+ filterBar($('#flt'),t,{key:'home'},R=>{$('#fg').innerHTML=R.map(p=>card(p,1)).join('')});
  homeTot();
  let k=0;const s=$$('.sl img');setInterval(()=>{s[k].classList.remove('on');k=(k+1)%s.length;s[k].classList.add('on')},2500)}
 
@@ -103,7 +105,8 @@ function rev(){document.title='ہیپی کسٹمرز | عارفی دارالشف
 
 function cat(c){const ct=CATS.find(x=>x[0]==c)||CATS[0];c=ct[0];
  document.title=ct[1];const L=c=='all'?P:P.filter(p=>p.c.includes(c));
- $('#m').innerHTML='<div class="sh ch"><h2>'+ct[1]+'</h2><div class=sd><i></i></div></div>'+(L.length?'<div class=grid>'+L.map(p=>card(p)).join('')+'</div>':'<div class=box>اس زمرے کی ادویات جلد شامل کی جائیں گی۔ مشورے کے لیے نیچے واٹس ایپ بٹن دبائیں۔</div>')}
+ $('#m').innerHTML='<div class="sh ch"><h2>'+ct[1]+'</h2><div class=sd><i></i></div></div>'+(L.length?'<div id=flt></div><div class=grid id=fg>'+L.map(p=>card(p)).join('')+'</div>':'<div class=box>اس زمرے کی ادویات جلد شامل کی جائیں گی۔ مشورے کے لیے نیچے واٹس ایپ بٹن دبائیں۔</div>');
+ filterBar($('#flt'),L,{full:1,cats:c=='all',key:c},(R,reset)=>{const g=$('#fg');g.innerHTML=R.length?R.map(p=>card(p)).join(''):'<div class=fnone>ان فلٹرز کے مطابق کوئی پروڈکٹ نہیں ملی۔<br><button type=button class="btn lt">فلٹر صاف کریں</button></div>';const b=$('.fnone button',g);if(b)b.onclick=reset})}
 
 function dis(){document.title='بیماریاں اور ان کے علاج | عارفی دارالشفاء';
  $('#m').innerHTML='<h2>بیماریاں اور ان کے علاج</h2>'+D.map(d=>{const ids=d[1].split(',').filter(gp);
@@ -186,16 +189,19 @@ ${lb||p.v.length>1?'<div>'+p.v.map((v,i)=>'<button class="pill '+(i==vi?'on':'')
 ${pr?'<div class=pbx><span class=big>'+fmt(pr)+'</span>'+(S?'<div class=pcut><s class=op2>'+fmt(op)+'</s><span class=sbd2>'+S.pct+'% OFF</span></div>':'')+'</div>'+(S&&S.end?'<div class=cdn id=cdn data-e="'+S.end+'"></div>':'')+'<div class=qty><button onclick="q>1&&(q--,pdraw())">−</button>'+q+'<button onclick="q++,pdraw()">+</button></div>':'<p>قیمت کے لیے واٹس ایپ پر رابطہ کریں</p>'}
 <p><a class='btn wa' target=_blank href="${wa('میں "'+p.n+'" '+(lb?'('+lb+') ':'')+'× '+q+(pr?' آرڈر کرنا چاہتا ہوں۔ قیمت: '+fmt(pr*q):' کے بارے میں معلومات چاہتا ہوں'))}">واٹس ایپ پر ابھی آرڈر کریں</a></p>
 ${pr?'<button class="btn lt en" onclick="add(PP.id,vi,q)">🛒 Add to Cart</button>':''}</div>
-<div class=tr><div><i>🌿</i>100% ہربل</div><div><i>💵</i>کیش آن ڈیلیوری</div><div class=w><i>🚚</i>${freeTxt()}</div></div>${desc(p)?'<div class="box ds">'+desc(p)+'</div>':''}${discSec(p)}${reviewsSec(p)}${rvForm(p)}${shareSec(p)}${relSec(p)}${faqSec()}`;ctStart();relInit()}
+<div class=tr><div><i>🌿</i>100% ہربل</div><div><i>💵</i>کیش آن ڈیلیوری</div><div class=w><i>🚚</i>${freeTxt()}</div></div>${desc(p)?'<div class="box ds">'+desc(p)+'</div>':''}${discSec(p)}${reviewsSec(p)}${rvForm(p)}${shareSec(p)}${relSec(p)}${faqSec()}`;ctStart();
+ filterBar($('#rflt'),REL,{key:'rel:'+p.id},R=>{const s=$('.rel .rsl')||$('.rel .grid');if(!s)return;s.innerHTML=R.map(x=>card(x)).join('');s.scrollLeft=0;const v=$('.rel .pv');if(v){v.disabled=true;$('.rel .nx').disabled=false}relInit()});
+ relInit()}
 
 /* ---- Related Products: اسی زمرے کی اگلی 3 پروڈکٹس (آخر پر پہنچ کر شروع سے مل جاتی ہیں)، دائیں سے بائیں سکرول ---- */
-function relSec(p){
+function relSec(p){REL=[];
  const cs=(p.c||[]).filter(x=>x!='all');if(!cs.length)return'';
  let L=[];for(const c of cs){L=P.filter(x=>(x.c||[]).includes(c));if(L.length>1)break}
  if(L.length<2)return'';
  const i=L.findIndex(x=>x.id==p.id),n=L.length,k=Math.min(3,n-1),R=[];
  for(let j=1;j<=k;j++)R.push(L[(i+j)%n]);
- return`<div class=rel>${secHead('Related Products')}`+(R.length>1?`<div class=rsw><button type=button class="rsb pv" aria-label="پچھلی دوا" onclick="rsGo(this,-1)" disabled>»</button><div class="rsl rl2" onscroll="rsUp(this);relUp(this)">${R.map(x=>card(x)).join('')}</div><button type=button class="rsb nx" aria-label="اگلی دوا" onclick="rsGo(this,1)">«</button></div><div class=rdt></div>`:`<div class=grid style="grid-template-columns:repeat(2,1fr)">${R.map(x=>card(x)).join('')}</div>`)+'</div>'}
+ REL=R;
+ return`<div class=rel>${secHead('Related Products')}<div id=rflt></div>`+(R.length>1?`<div class=rsw><button type=button class="rsb pv" aria-label="پچھلی دوا" onclick="rsGo(this,-1)" disabled>»</button><div class="rsl rl2" onscroll="rsUp(this);relUp(this)">${R.map(x=>card(x)).join('')}</div><button type=button class="rsb nx" aria-label="اگلی دوا" onclick="rsGo(this,1)">«</button></div><div class=rdt></div>`:`<div class=grid style="grid-template-columns:repeat(2,1fr)">${R.map(x=>card(x)).join('')}</div>`)+'</div>'}
 
 /* ---- کارٹ ---- */
 function cart(){document.title='کارٹ | عارفی دارالشفاء';

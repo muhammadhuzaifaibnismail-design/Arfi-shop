@@ -50,7 +50,7 @@ function lay(){
  const mi=[[BS()||"./","🏠 ہوم"],["MED","💊 ادویات"],["TOT","💡 عارفی ٹوٹکے"],[BS()+"tracking","📦 اپنا آرڈر ٹریک کریں","mtk"],[gu("diseases"),"📖 بیماریاں اور ان کے علاج"],[gu("about"),"ℹ️ ہمارا تعارف"],[gu("terms"),"📄 شرائط و ضوابط"]],
   medG=()=>`<div class=mg><button type=button class=mgb id=mgb aria-expanded=false aria-controls=mgl><span>💊 ادویات</span><span class=mga>▾</span></button><div class=mgl id=mgl>${CATS.map(c=>`<a href="${cu(c)}">${c[2]} ${c[1]}</a>`).join("")}</div></div>`,
   totG=()=>`<div class="mg mgt"><button type=button class=mgb id=tgb aria-expanded=false aria-controls=tgl><span>💡 عارفی ٹوٹکے</span><span class=mga>▾</span></button><div class=mgl id=tgl><a href="${TU()}">📚 تمام ٹوٹکے</a></div></div>`;
- document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 <span class=ftx>${freeTxt()}</span></div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search placeholder="پروڈکٹ کا نام تلاش کریں…" autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():m[0]=="TOT"?totG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
+ document.body.insertAdjacentHTML("afterbegin",`<div class=top>🚚 <span class=ftx>${freeTxt()}</span></div><header><button class=mb id=mb aria-label="مینیو"><i></i><i></i><i></i></button><a href="${BS()||'./'}" class=lg><img src=logo.webp alt="عارفی دارالشفاء"></a><a class=cartb href="${gu('cart')}" aria-label="کارٹ">🛒<b id=cb></b></a><div class=sb><svg viewBox="0 0 24 24" class=si><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id=sq type=search autocomplete=off enterkeyhint=search aria-label="پروڈکٹ تلاش کریں"><div class=sg id=sg></div></div></header><div class=dr id=dr><div class=dp><button class=dx id=dx aria-label="بند کریں">×</button><img src=logo.webp alt="" style="height:44px;margin:0 16px"><nav>${mi.map(m=>m[0]=="MED"?medG():m[0]=="TOT"?totG():`<a${m[2]?" class="+m[2]:""} href="${m[0]}">${m[1]}</a>`).join("")}</nav></div></div>`);
  const op=v=>$("#dr").classList.toggle("on",v);$("#mb").onclick=()=>op(1);$("#dx").onclick=()=>op(0);{const g=$("#mgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}{const g=$("#tgb");if(g)g.onclick=()=>{g.setAttribute("aria-expanded",g.parentNode.classList.toggle("on"))}}$("#dr").onclick=e=>{if(e.target.id=="dr")op(0)};
  const so=(h,i,l)=>`<a href="${h}" target=_blank rel=noopener aria-label="${l}">${IC[i]}</a>`;
  document.body.insertAdjacentHTML("beforeend",`<footer><div class=ft>
@@ -96,7 +96,9 @@ const popCode=()=>{if(siteSaleOn())return null;return DCODES.find(c=>(c.k=="10%O
 async function saveVip(n,ph){const p='92'+ph.slice(1);try{localStorage.setItem('arfi_vip','1')}catch(e){}
  try{await fbPut('launch_leads/'+p,{n:n.slice(0,60),p,t:{'.sv':'timestamp'}})}catch(e){/* نمبر پہلے سے موجود ہو تو دوبارہ نہیں لکھا جاتا */}}
 function popup(c){let has=false;try{has=!!localStorage.getItem('arfi_vip')}catch(e){}
- document.body.insertAdjacentHTML("beforeend",`<div class=ov id=pp><div class=pop style="max-height:92vh;overflow:auto"><button class=cl onclick="$('#pp').remove()" aria-label="بند کریں">×</button><div style="font-size:2rem">🎁</div><b style="font-size:1.3rem;color:#1C352D">ہر آرڈر پر ${dlab(c)} ڈسکاؤنٹ!</b><div>یہ کوڈ چیک آؤٹ پر لگائیں</div><div class=cd>${c.k}</div><button class="btn wa" id=cp>📋 کوڈ کاپی کریں</button>${has?'':'<div id=vf style="border-top:1px solid #dde3d8;margin-top:10px;padding-top:8px"><small>ہر نئی آفر کی اطلاع سب سے پہلے پانے کے لیے اپنا نام اور واٹس ایپ نمبر دیں (اختیاری)</small><input id=vn placeholder="آپ کا نام"><input id=vp type=tel placeholder="واٹس ایپ نمبر"><button class=btn id=vs>VIP لسٹ میں شامل ہوں</button></div>'}</div></div>`);
+ document.body.insertAdjacentHTML("beforeend",`<div class=ov id=pp><div class=pop style="max-height:92vh;overflow:auto"><button type=button class=cl aria-label="بند کریں" style="z-index:2;top:4px;left:4px;width:46px;height:46px;line-height:1">×</button><div style="font-size:2rem">🎁</div><b style="font-size:1.3rem;color:#1C352D">ہر آرڈر پر ${dlab(c)} ڈسکاؤنٹ!</b><div>یہ کوڈ چیک آؤٹ پر لگائیں</div><div class=cd>${c.k}</div><button class="btn wa" id=cp>📋 کوڈ کاپی کریں</button>${has?'':'<div id=vf style="border-top:1px solid #dde3d8;margin-top:10px;padding-top:8px"><small>ہر نئی آفر کی اطلاع سب سے پہلے پانے کے لیے اپنا نام اور واٹس ایپ نمبر دیں (اختیاری)</small><input id=vn placeholder="آپ کا نام"><input id=vp type=tel placeholder="واٹس ایپ نمبر"><button class=btn id=vs>VIP لسٹ میں شامل ہوں</button></div>'}</div></div>`);
+ /* کراس یا پاپ اپ سے باہر کہیں بھی کلک کرنے پر بند؛ پاپ اپ کے اندر کلک پر بند نہیں ہوتا */
+ $("#pp").onclick=e=>{if(e.target.id=="pp"||e.target.closest(".cl"))$("#pp").remove()};
  $("#cp").onclick=()=>{const d=()=>{$("#cp").textContent="✔ کاپی ہو گیا"};navigator.clipboard?navigator.clipboard.writeText(c.k).then(d,d):d()};
  if(!has)$("#vs").onclick=async()=>{const n=$("#vn").value.trim(),p=fixPh($("#vp").value);if(n.length<2||!p){toast('نام اور درست موبائل نمبر لکھیں');return}$("#vs").disabled=true;await saveVip(n,p);const f=$("#vf");if(f)f.innerHTML='✅ شکریہ! آپ VIP لسٹ میں شامل ہیں'}}
 
@@ -117,6 +119,53 @@ function tfind(q){const T=TOTKAY,W=tnz(q).split(" ").filter(Boolean);if(!W.lengt
   if(ok)r.push([sc,x])}
  return r.sort((a,b)=>a[0]-b[0]||tnew(a[1],b[1])).map(a=>a[1])}
 
+/* ===== فلٹر اور ترتیب (جہاں ایک سے زیادہ پروڈکٹس دکھتی ہوں) ===== */
+const FS=[["","تجویز کردہ"],["top","ٹاپ ریٹڈ"],["lo","قیمت: کم سے زیادہ"],["hi","قیمت: زیادہ سے کم"],["az","نام: الف سے ی"]],
+ FPR=[["1","Rs. 1,500 تک",0,1500],["2","Rs. 1,501 – 2,500",1500,2500],["3","Rs. 2,501 – 4,000",2500,4000],["4","Rs. 4,000 سے زائد",4000,Infinity]];
+const fPrice=p=>p.v[0][1]?sp(p,p.v[0][1]):0;/* کارڈ پر دکھنے والی قیمت (سیل سمیت) */
+const fAvg=p=>{const r=p.r||[];return r.length?r.reduce((s,x)=>s+(x.s||5),0)/r.length:0};
+function fApply(L,S){const R=L.filter(p=>{const pr=fPrice(p);
+  return(!S.pr.length||FPR.some(x=>S.pr.includes(x[0])&&pr>x[2]&&pr<=x[3]))&&(!S.ct.length||S.ct.some(c=>(p.c||[]).includes(c)))&&(!S.rv||(p.r||[]).length>0)&&(!S.sl||!!saleOf(p))});
+ const n=p=>(p.r||[]).length,cmp={top:(a,b)=>n(b)-n(a)||fAvg(b)-fAvg(a),lo:(a,b)=>(fPrice(a)||1e12)-(fPrice(b)||1e12),hi:(a,b)=>fPrice(b)-fPrice(a),az:(a,b)=>a.n.localeCompare(b.n,"ur")}[S.s];
+ return cmp?R.sort(cmp):R}
+/* host: جہاں فلٹر بار لگے؛ L: پروڈکٹس؛ o.full: قیمت وغیرہ کے فلٹر بھی؛ o.cats: شعبے کا فلٹر؛ o.key: منتخب فلٹر یاد رکھنے کا نام */
+function filterBar(host,L,o,draw){if(!host||L.length<2)return;
+ const blank=()=>({s:"",pr:[],ct:[],rv:0,sl:0});let S=blank();
+ try{if(o.key)S=Object.assign(S,JSON.parse(sessionStorage.getItem("flt:"+o.key))||{})}catch(e){}
+ const cats=o.cats?CATS.filter(c=>c[0]!="all"&&L.some(p=>(p.c||[]).includes(c[0]))):[],hasSale=L.some(p=>saleOf(p));
+ if(!hasSale)S.sl=0;
+ const chips=s=>[...s.pr.map(v=>["pr",v,(FPR.find(x=>x[0]==v)||[])[1]]),...s.ct.map(v=>["ct",v,(CATS.find(x=>x[0]==v)||[])[1]]),...(s.rv?[["rv",1,"ریویو والی"]]:[]),...(s.sl?[["sl",1,"سیل والی"]]:[])];
+ const run=()=>{try{if(o.key)sessionStorage.setItem("flt:"+o.key,JSON.stringify(S))}catch(e){}
+  const R=fApply(L,S),c=chips(S);
+  host.innerHTML=`<div class=fbar>${o.full?`<button type=button class=fbtn data-o=f><svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>فلٹر${c.length?`<b>${c.length}</b>`:""}</button>`:""}<button type=button class=fbtn data-o=s><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>${S.s?FS.find(x=>x[0]==S.s)[1]:"ترتیب"}</button></div>`
+  +(o.full?`<div class=fcount>${c.length?R.length+" از "+L.length:L.length} پروڈکٹس</div>`:"")
+  +(c.length?`<div class=fchips>${c.map(x=>`<button type=button data-rm="${x[0]}" data-v="${x[1]}">${x[2]} ×</button>`).join("")}<button type=button class=fclr data-clr=1>سب صاف کریں</button></div>`:"");
+  draw(R,()=>{S=Object.assign(blank(),{s:S.s});run()})};
+ host.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.o)fSheet(b.dataset.o);
+  else if(b.dataset.clr){S=Object.assign(blank(),{s:S.s});run()}
+  else if(b.dataset.rm){const k=b.dataset.rm;if(k=="pr"||k=="ct")S[k]=S[k].filter(v=>v!=b.dataset.v);else S[k]=0;run()}};
+ function fSheet(mode){let T=JSON.parse(JSON.stringify(S));const d=document.createElement("div");d.className="fov";
+  const pill=(k,v,t,on)=>`<button type=button class="fpill${on?" on":""}" data-k="${k}" data-v="${v}" aria-pressed=${!!on}>${t}</button>`;
+  const paint=()=>{const y=d.querySelector(".fbody"),top=y?y.scrollTop:0,count=fApply(L,T).length;
+   d.innerHTML=`<div class=fsh role=dialog aria-modal=true><div class=fhd><b>${mode=="s"?"ترتیب دیں":"فلٹر کریں"}</b><button type=button data-x=1 aria-label="بند کریں">×</button></div><div class=fbody>`
+   +(mode=="s"?`<div class=fopts>${FS.map(x=>`<button type=button class="fopt${T.s==x[0]?" on":""}" data-k=s data-v="${x[0]}" aria-pressed=${T.s==x[0]}><span>${x[1]}</span><i></i></button>`).join("")}</div>`
+   :`<h4>قیمت</h4><div>${FPR.map(x=>pill("pr",x[0],x[1],T.pr.includes(x[0]))).join("")}</div>`
+   +(cats.length>1?`<h4>شعبہ</h4><div>${cats.map(c=>pill("ct",c[0],c[2]+" "+c[1],T.ct.includes(c[0]))).join("")}</div>`:"")
+   +`<h4>مزید</h4><div>${pill("rv",1,"⭐ کسٹمرز کے ریویو والی",T.rv)}${hasSale?pill("sl",1,"🏷 سیل والی",T.sl):""}</div>`)
+   +`</div>${mode=="s"?"":`<div class=fft><button type=button class="btn lt" data-clr=1>صاف کریں</button><button type=button class=btn data-ok=1 ${count?"":"disabled"}>${count?count+" پروڈکٹس دیکھیں":"کوئی پروڈکٹ نہیں"}</button></div>`}</div>`;
+   d.querySelector(".fbody").scrollTop=top};
+  const close=()=>{d.remove();document.body.style.overflow="";removeEventListener("keydown",key);removeEventListener("popstate",close)},
+  key=e=>{if(e.key=="Escape")close()};
+  d.onclick=e=>{if(e.target===d){close();return}const b=e.target.closest("button");if(!b)return;
+   if(b.dataset.x)close();
+   else if(b.dataset.ok){S=T;close();run()}
+   else if(b.dataset.clr){T=Object.assign(blank(),{s:T.s});paint()}
+   else if(b.dataset.k){const k=b.dataset.k,v=b.dataset.v;
+    if(k=="s"){S.s=v;close();run();return}
+    if(k=="pr"||k=="ct")T[k]=T[k].includes(v)?T[k].filter(x=>x!=v):T[k].concat(v);else T[k]=T[k]?0:1;paint()}};
+  paint();document.body.appendChild(d);document.body.style.overflow="hidden";addEventListener("keydown",key);addEventListener("popstate",close)}
+ run()}
 /* ===== سرچ (پروڈکٹ کا نام) ===== */
 const nz=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g,"").replace(/[يىېۍێ]/g,"ی").replace(/[ےۓئ]/g,"ی").replace(/[آأإٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ك/g,"ک").replace(/[ةۃۀ]/g,"ہ").replace(/ھ/g,"ہ").replace(/[ذضظ]/g,"ز").replace(/[ثص]/g,"س").replace(/\s+/g," ").trim();
 let SI=null;
@@ -199,10 +248,10 @@ function sfind(q){if(/[a-z]/i.test(q))return lfind(q);q=nz(q);if(!q)return[];if(
  return r.sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
 /* ایک ہی سرچ بار: ٹوٹکوں کے صفحے پر ٹوٹکے تلاش ہوتے ہیں، باقی ہر جگہ ادویات اور نیچے ملتے جلتے ٹوٹکے */
 function search(){const i=$("#sq"),g=$("#sg");if(!i)return;
- if(isTot()){i.placeholder="ٹوٹکا تلاش کریں…";i.setAttribute("aria-label","ٹوٹکا تلاش کریں");
+ if(isTot()){i.setAttribute("aria-label","ٹوٹکا تلاش کریں");
   i.addEventListener("input",()=>{if(window.totSearch)window.totSearch(i.value)});
   i.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();i.blur()}});return}
- i.placeholder="دوا یا ٹوٹکا تلاش کریں…";i.setAttribute("aria-label","دوا یا ٹوٹکا تلاش کریں");
+ i.setAttribute("aria-label","دوا یا ٹوٹکا تلاش کریں");
  const sh=()=>{const v=i.value.trim();if(!v){g.classList.remove("on");return}const r=sfind(v);
   let h=r.map(p=>`<a class=sgi href="${pu(p)}"><span class=sgm>${p.img?`<img src=${p.img} alt="">`:""}</span><span class=sgn>${p.n}</span>${p.v[0][1]?`<b>${fmt(sp(p,p.v[0][1]))}</b>`:""}</a>`).join("");
   const t=typeof TOTKAY!="undefined"&&tnz(v).length>1?tfind(v):[];
